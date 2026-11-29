@@ -1,4 +1,4 @@
-"""THE Milli engine backtest: 5 lineups per past NFL main slate, judged against the REAL winning score of that
+"""THE Milly engine backtest: 5 lineups per past NFL main slate, judged against the REAL winning score of that
 week's DraftKings Millionaire Maker (DraftKings Network recaps) and against a 150,000-entry field model.
 
 Usage: python3 research/milly_bt.py [slate range a:b]

@@ -246,7 +246,7 @@ td.slot.cpt { color: var(--gold); }
           <button type="button" data-style="gpp" aria-pressed="false">Tournament</button>
           <button type="button" data-style="core" aria-pressed="false">Core Builder</button>
           <button type="button" data-style="plan" aria-pressed="false">Planner</button>
-          <button type="button" data-style="milli" aria-pressed="false">THE Milli</button>
+          <button type="button" data-style="milli" aria-pressed="false">THE Milly</button>
         </div>
         <p class="explain" id="stylehint"></p>
       </div>
@@ -278,7 +278,7 @@ td.slot.cpt { color: var(--gold); }
         <div class="controls"><button type="button" class="primary" id="runplan">Plan my entries</button></div>
       </div>
       <div class="gppbox" id="millibox" hidden>
-        <div class="millinote" id="millinote" hidden>THE Milli builds for DraftKings' NFL Millionaire Maker, which runs on the NFL Sunday main slate (Classic).
+        <div class="millinote" id="millinote" hidden>THE Milly builds for DraftKings' NFL Millionaire Maker, which runs on the NFL Sunday main slate (Classic).
           <button type="button" id="millisw">Switch to NFL Classic</button></div>
         <details class="millifacts" open>
           <summary>What won the 2026 Millionaire Makers (weeks 1-11)</summary>
@@ -288,11 +288,11 @@ td.slot.cpt { color: var(--gold); }
             <li><b>Leverage:</b> winners carried 1-2 players projected outside the top tier; low-owned QBs (Maye 4.3%, Love 2.8%, Burrow 8.5%) won often.</li>
             <li><b>No defense against your own players</b> in any winner; 3 RBs or 2 TEs showed up often. Winning scores: 210-274.</li>
             <li><b>What the test showed:</b> forcing these patterns onto every lineup did worse than the Tournament engine, which already stacks with bring-backs.
-              Spreading five entries across different QB stacks helped, so THE Milli does that.</li>
+              Spreading five entries across different QB stacks helped, so THE Milly does that.</li>
           </ul>
         </details>
         <div class="settings-grid"><label for="millientries">Contest entries <input type="number" id="millientries" min="1000" step="1000" value="150000"></label></div>
-        <div class="controls"><button type="button" class="primary" id="runmilli">Build THE Milli lineups</button></div>
+        <div class="controls"><button type="button" class="primary" id="runmilli">Build THE Milly lineups</button></div>
       </div>
       <div class="gppbox" id="corebox" hidden>
         <div class="controls"><button type="button" class="primary" id="runcore">Find winning cores</button></div>
@@ -1519,11 +1519,11 @@ async function runPlanner() {
   finally { btn.disabled = false; }
 }
 
-/* ---------- THE Milli: DraftKings NFL Millionaire Maker builder ----------
+/* ---------- THE Milly: DraftKings NFL Millionaire Maker builder ----------
    Tested on the 2026 main slates (weeks 2-11) against the real Millionaire winning scores: forcing the winners'
    patterns (bring-backs on every lineup, leverage, picking by estimated chance of 1st) scored worse than the
    Tournament engine, which already stacks most lineups with a bring-back. What helped was spreading the five
-   entries across different QB stacks. So THE Milli runs the Tournament engine (250 candidates, 1,500 simulated
+   entries across different QB stacks. So THE Milly runs the Tournament engine (250 candidates, 1,500 simulated
    slates) and keeps the best lineup for each of five different QBs. */
 async function runMilli(entries, progress) {
   const { field, cands, simN, scoreIn, own } = await simulateSlateLineups({ stackRule: "qb2bb", progress });
@@ -1658,7 +1658,7 @@ $("style").addEventListener("click", e => {
   $("results").innerHTML = `<div class="empty">${state.style === "gpp" ? "Choose how many lineups, then Simulate & build."
     : state.style === "core" ? "Press Find winning cores to simulate the slate."
     : state.style === "plan" ? "Enter your contests, then Plan my entries."
-    : state.style === "milli" ? "Press Build THE Milli lineups." : "Lock any players you want, then pick a lineup type above."}</div>`;
+    : state.style === "milli" ? "Press Build THE Milly lineups." : "Lock any players you want, then pick a lineup type above."}</div>`;
 });
 $("rungpp").addEventListener("click", async () => {
   const box = $("results"), problem = lockProblems();
@@ -1695,21 +1695,21 @@ $("runmilli").addEventListener("click", async () => {
     const { lineups, own } = await runMilli(entries, msg => { box.innerHTML = `<div class="empty">${esc(msg)}</div>`; });
     state.ownEst = own;
     if (!lineups.length) { box.innerHTML = `<div class="empty">No lineup fits under the cap with these locks and exclusions.</div>`; return; }
-    let html = `<div class="result-head"><h2>THE Milli: top 5</h2></div><p class="explain">Built in ${Math.round((Date.now() - t0) / 1000)} seconds from 250
+    let html = `<div class="result-head"><h2>THE Milly: top 5</h2></div><p class="explain">Built in ${Math.round((Date.now() - t0) / 1000)} seconds from 250
       candidate lineups and 1,500 simulated slates: the best lineup for each of five different QB stacks, best first. "Top 0.1%" is how often it beat 999 of every
       1,000 entries in the simulations, about the top ${Math.max(1, Math.round(entries / 1000)).toLocaleString()} of ${entries.toLocaleString()}. Winning a Millionaire
       is a long shot for any lineup; this spreads your five shots across the stacks most likely to get there.${lockNote()}</p>`;
     lineups.forEach((lu, i) => {
       lu.statsHTML = `<div class="simstats num"><span>${esc(stackText(lu))}</span><span>Score <b>${(100 * (lu.top1 + 2 * lu.win)).toFixed(1)}</b></span>` +
         `<span>Top 1% <b>${(100 * lu.top1).toFixed(1)}%</b></span><span>Top 0.1% <b>${(100 * lu.topTenth).toFixed(1)}%</b></span><span>Est. total ownership <b>${Math.round(100 * lu.own)}%</b></span></div>`;
-      html += lineupHTML(lu, `Milli lineup ${i + 1}`, null);
+      html += lineupHTML(lu, `Milly lineup ${i + 1}`, null);
     });
     const csv = uploadCSV(lineups), href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    html += `<div class="export"><a href="${href}" download="dk_nfl_the_milli.csv"><button type="button" tabindex="-1">Download DraftKings upload file</button></a>
+    html += `<div class="export"><a href="${href}" download="dk_nfl_the_milly.csv"><button type="button" tabindex="-1">Download DraftKings upload file</button></a>
       <button type="button" id="copycsv">Copy upload file</button><span class="muted">On DraftKings: Lineups, then Upload Lineups.</span></div>`;
     box.innerHTML = html;
     $("copycsv").onclick = async e => { try { await navigator.clipboard.writeText(csv); e.target.textContent = "Copied"; } catch { e.target.textContent = "Copy failed"; } };
-  } catch (e) { box.innerHTML = `<div class="empty">Could not build THE Milli lineups: ${esc(e.message)}. Press Refresh and try again.</div>`; }
+  } catch (e) { box.innerHTML = `<div class="empty">Could not build THE Milly lineups: ${esc(e.message)}. Press Refresh and try again.</div>`; }
   finally { btn.disabled = !(!isNBA() && state.mode === "classic"); }
 });
 $("plantype").addEventListener("click", e => {

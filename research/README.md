@@ -61,5 +61,5 @@ return by the Bucs DST that our DST scoring does not count).
 (`results_milli_*.jsonl`). Forcing the winners' patterns (bring-back on every lineup, leverage, picking by estimated
 chance of 1st) did worse than the Tournament engine (-16 +/- 7 points for the best of 5); spreading the five lineups
 across different QBs did slightly better (+2 +/- 5) and was the only version to reach the field's top 0.1% (week 7,
-215.0 vs. a 225.4 winning score). THE Milli tab uses the Tournament engine with five different QB stacks.
+215.0 vs. a 225.4 winning score). THE Milly tab uses the Tournament engine with five different QB stacks.
 No backtest lineup reached a real winning score.
