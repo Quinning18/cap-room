@@ -1696,12 +1696,13 @@ $("runmilli").addEventListener("click", async () => {
     state.ownEst = own;
     if (!lineups.length) { box.innerHTML = `<div class="empty">No lineup fits under the cap with these locks and exclusions.</div>`; return; }
     let html = `<div class="result-head"><h2>THE Milly: top 5</h2></div><p class="explain">Built in ${Math.round((Date.now() - t0) / 1000)} seconds from 250
-      candidate lineups and 1,500 simulated slates: the best lineup for each of five different QB stacks, best first. "Top 0.1%" is how often it beat 999 of every
+      candidate lineups and 1,500 simulated slates: the best lineup for each of five different QB stacks, ranked by Score = Top 1% + 2 x Beat whole field (beating every simulated opponent is the closest thing to finishing 1st, so it counts double; the maximum is 300).
+      "Top 0.1%" is a rougher estimate of how often it beat 999 of every
       1,000 entries in the simulations, about the top ${Math.max(1, Math.round(entries / 1000)).toLocaleString()} of ${entries.toLocaleString()}. Winning a Millionaire
       is a long shot for any lineup; this spreads your five shots across the stacks most likely to get there.${lockNote()}</p>`;
     lineups.forEach((lu, i) => {
       lu.statsHTML = `<div class="simstats num"><span>${esc(stackText(lu))}</span><span>Score <b>${(100 * (lu.top1 + 2 * lu.win)).toFixed(1)}</b></span>` +
-        `<span>Top 1% <b>${(100 * lu.top1).toFixed(1)}%</b></span><span>Top 0.1% <b>${(100 * lu.topTenth).toFixed(1)}%</b></span><span>Est. total ownership <b>${Math.round(100 * lu.own)}%</b></span></div>`;
+        `<span>Top 1% <b>${(100 * lu.top1).toFixed(1)}%</b></span><span>Beat whole field <b>${(100 * lu.win).toFixed(1)}%</b></span><span>Top 0.1% <b>${(100 * lu.topTenth).toFixed(1)}%</b></span><span>Est. total ownership <b>${Math.round(100 * lu.own)}%</b></span></div>`;
       html += lineupHTML(lu, `Milly lineup ${i + 1}`, null);
     });
     const csv = uploadCSV(lineups), href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
