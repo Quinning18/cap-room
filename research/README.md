@@ -21,3 +21,22 @@ lineups did worse, so the app uses Sleeper alone. Sleeper's final projections al
 teammates ruled out, so building after the last injury news matters more than any adjustment.
 
 Scripts expect the downloaded data under the `BT` path in `data.py`; `backtest.py <code dir> nfl|nba`.
+
+## Tournament engine experiments (November 29)
+
+`tourney_bt.py` replays 36 NBA and 8 NFL past main slates. Each engine variant picks 20 lineups; all variants on a
+slate are judged against the same 400-lineup evaluation field on actual results, including the actual return of the
+20 lineups in a 1,000-entry DraftKings-style payout table (`results_tournament_*.jsonl`, summarized by
+`tourney_summary.py`).
+
+| Variant | NBA return vs. old engine | NFL return vs. old engine |
+|---|---|---|
+| 250 candidates instead of 70 (adopted) | +0.26 ± 0.17, top-1% 28% -> 36% | +1.60 ± 0.93, top-1% 38% -> 50% |
+| Pick by estimated payout | +0.15 | +1.49 |
+| Higher-ceiling candidate mix | +0.09 | +0.72 |
+| Leverage (discount popular players) | -0.05 | +1.16 (top-1% down) |
+| Salary floor | +0.07 | +1.40 |
+| NFL all QB+2+bring-back / all QB+1 | | +0.52 / -0.48 (current mix kept) |
+
+Only the larger candidate search beat the old engine in both sports by more than one standard error.
+Absolute returns are against a simulated field and run high; compare variants, not dollar amounts.

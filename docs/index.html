@@ -558,7 +558,7 @@ async function marketData() {
   if (state.lines !== undefined) return state.lines;
   const out = new Map();   // "playerId|gameId" -> { stat: median }
   try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 15000);
     const r = await fetch(LINES_URL, { signal: ctrl.signal, cache: "no-store" });
     clearTimeout(t);
     for (const line of r.ok ? await r.json() : []) {
@@ -836,7 +836,7 @@ const WORKER_URL = URL.createObjectURL(new Blob([`
   };`], { type: "text/javascript" }));
 
 const POOL_SIZE = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-const SOLVES_PER_WORKER = 4;
+const SOLVES_PER_WORKER = 12;
 const solverPool = { idle: [], busy: 0, queue: [], seq: 0 };
 function newSolverWorker() { const w = new Worker(WORKER_URL); w.uses = 0; return w; }
 function runOnWorker(w, lp) {
@@ -1094,7 +1094,7 @@ const lineupKey = lu => lu.picks.map(e => e.p.pid + "|" + (e.slot === "CPT" ? "C
 
 /* Shared simulation stage for Tournament and Core Builder:
    a field of likely opponent lineups, candidate lineups built from simulated outcomes, and fresh simulations. */
-async function simulateSlateLineups({ fieldN = 80, candN = 70, simN = 1500, stackRule = "qb2bb", progress }) {
+async function simulateSlateLineups({ fieldN = 80, candN = 250, simN = 1500, stackRule = "qb2bb", progress }) {
   const classicNFL = !isNBA() && state.mode === "classic";
   const fieldPool = state.players.filter(p => p.proj > 0 && !NEVER_USE.has(p.status));
   const myPool = available();
@@ -1166,7 +1166,7 @@ function combos(arr, k, start = 0, cur = [], out = []) {
 }
 
 async function findCores(progress) {
-  const sim = await simulateSlateLineups({ fieldN: 80, candN: 90, simN: 1500, stackRule: "qb2bb", progress });
+  const sim = await simulateSlateLineups({ fieldN: 80, candN: 200, simN: 1500, stackRule: "qb2bb", progress });
   const pool = [...sim.cands, ...sim.field];
   const WINNERS = 3, size = state.mode === "showdown" ? 3 : 4;
   const keysOf = pool.map(lu => lu.picks.map(coreKeyOf).sort());
@@ -1359,7 +1359,7 @@ function opponentsAhead(n, q) {   // how many of n opponents beat you when each 
 
 /* Expected payout, chance to cash and chance of a top-1% finish for every candidate lineup in every contest. */
 async function evaluateContests(contests, progress) {
-  const sim = await simulateSlateLineups({ fieldN: 80, candN: 100, simN: 1500, stackRule: $("gppstack").value, progress });
+  const sim = await simulateSlateLineups({ fieldN: 80, candN: 250, simN: 1500, stackRule: $("gppstack").value, progress });
   const { field, cands, simN, scoreIn } = sim;
   if (!cands.length || field.length < 20) return { cands: [], ev: [], own: sim.own };
   progress("Scoring every lineup in each of your contests...");
@@ -1595,7 +1595,7 @@ $("rungpp").addEventListener("click", async () => {
     if (!lineups.length) { box.innerHTML = `<div class="empty">No lineup fits under the cap with these locks and exclusions.</div>`; return; }
     const key = $("gppsort").value, val = lu => key === "top1" ? lu.top1 : key === "win" ? lu.win : lu.top1 + 2 * lu.win;
     lineups.sort((a, b) => val(b) - val(a) || b.simMean - a.simMean);
-    let html = `<div class="result-head"><h2>Tournament lineups</h2></div><p class="explain">Picked from simulated outcomes in ${Math.round((Date.now() - t0) / 1000)} seconds, best first. ` +
+    let html = `<div class="result-head"><h2>Tournament lineups</h2></div><p class="explain">Picked from 250 candidate lineups and 1,500 simulated slates in ${Math.round((Date.now() - t0) / 1000)} seconds, best first. ` +
       `"Top 1%" is how often the lineup finished in the top 1% of a simulated field of opponent lineups; "Score" adds double credit for beating the whole field, ` +
       `because first place pays far more than other top finishes. Ownership is estimated from that field.${lockNote()}</p>`;
     html += lineups.map((lu, i) => lineupHTML(lu, `Lineup ${i + 1}`, null)).join("");
