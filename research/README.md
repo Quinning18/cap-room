@@ -40,3 +40,26 @@ slate are judged against the same 400-lineup evaluation field on actual results,
 
 Only the larger candidate search beat the old engine in both sports by more than one standard error.
 Absolute returns are against a simulated field and run high; compare variants, not dollar amounts.
+
+## DraftKings NFL Millionaire Maker winners (November 29)
+
+`milly_analysis.py` matches the published winning lineups for 2026 weeks 1-11 (source: DraftKings Network's weekly
+"Millionaire Winning Lineup" recaps) to each week's salaries and Sleeper projections. Our scoring reproduces the
+published winning scores exactly in 10 of 11 weeks (week 7 is 4 points short: a blocked extra point and a two-point
+return by the Bucs DST that our DST scoring does not count).
+
+| Trait (weeks 2-11) | Winners | Typical lineup |
+|---|---|---|
+| QB teammates in lineup | 1.55 (9 of 11 stacked) | 0.83 |
+| Bring-back from QB's opponent | 0.82 (8 of 11) | 0.33 |
+| Most players from one game | 3.45 | 2.61 |
+| DST against own players | never | 11% |
+| Plays outside the top projected tier | 1.4 | 0.7 |
+| Projected points vs. best possible | 89% | 93% |
+
+`milly_bt.py` then built 5 lineups per week from pre-game data and compared them with the real winning score
+(`results_milli_*.jsonl`). Forcing the winners' patterns (bring-back on every lineup, leverage, picking by estimated
+chance of 1st) did worse than the Tournament engine (-16 +/- 7 points for the best of 5); spreading the five lineups
+across different QBs did slightly better (+2 +/- 5) and was the only version to reach the field's top 0.1% (week 7,
+215.0 vs. a 225.4 winning score). THE Milli tab uses the Tournament engine with five different QB stacks.
+No backtest lineup reached a real winning score.

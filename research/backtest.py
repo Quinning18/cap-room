@@ -34,7 +34,7 @@ def build_slates():
             for p in nfl[w].values():
                 if p['act'] is not None: hist[p['pid']].append((w, p['act']))
         for d, gid, gt, n in mains:
-            if gt != 1 or not ('2026-09-20' <= d <= '2026-11-23') or gid == 153728: continue
+            if gt != 1 or not ('2026-09-20' <= d <= '2026-11-23') or gid == 155590: continue
             dg = json.load(open(f'{BT}/dg/{gid}.json'))['draftables']
             games = {tuple(sorted(re.split(r' @ | vs ', x['competition']['name']))) for x in dg}
             # pick the week whose matchups are this slate's games
