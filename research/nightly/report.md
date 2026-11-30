@@ -1,18 +1,18 @@
-> **Data note (2026-11-29):** No slates were recorded on the nights of 2026-11-21 through 2026-11-28, which looks like the nightly check didn't run. Those slates (including NFL Sunday 11-22) can't be graded and are missing from the history. Tonight's run graded the backlog (NBA 11-19 and 11-20) and recorded today's NBA and NFL main slates. Smoke test passed.
+> **Data note (2026-11-30):** Tonight's NBA slate (157449, 6 games) was recorded with only 40 Sleeper player lines, compared with 119 for last night's 4-game slate, so lines may be thin when it's graded. The smoke test again read the same number of Sleeper lines for NFL and NBA (69 each, after 285 each last night), which suggests the lines count isn't split by sport. No NFL main slate was recorded tonight; that's expected on a Monday. Smoke test passed.
 
-# Nightly check - 2026-11-29 06:41 UTC
+# Nightly check - 2026-11-30 06:41 UTC
 
 ## NBA (last 30 graded slates)
-- Projection error (avg points off per player): Sleeper 7.80, app 7.79
+- Projection error (avg points off per player): Sleeper 7.78, app 7.77
 - Cash lineup beat the simulated field median: 20/30
-- Tournament set reached the top 1%: 7/30, won 5/30
-- Most recent: 2026-11-20 - Sleeper MAE 7.404, app MAE 7.278, cash no, top 1% no
+- Tournament set reached the top 1%: 6/30, won 5/30
+- Most recent: 2026-11-29 - Sleeper MAE 7.28, app MAE 7.257, cash yes, top 1% no
 
-## NFL (last 5 graded slates)
-- Projection error (avg points off per player): Sleeper 5.71, app 5.71
-- Cash lineup beat the simulated field median: 3/5
-- Tournament set reached the top 1%: 0/5, won 0/5
-- Most recent: 2026-11-15 - Sleeper MAE 5.864, app MAE 5.864, cash yes, top 1% no
+## NFL (last 6 graded slates)
+- Projection error (avg points off per player): Sleeper 5.62, app 5.61
+- Cash lineup beat the simulated field median: 3/6
+- Tournament set reached the top 1%: 0/6, won 0/6
+- Most recent: 2026-11-29 - Sleeper MAE 5.13, app MAE 5.072, cash no, top 1% no
 
 ## Changes tonight
 - None
