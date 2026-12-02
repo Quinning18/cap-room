@@ -53,6 +53,23 @@
    "recorded": "2026-12-01T06:41:19+00:00",
    "sport": "nba",
    "start": "2026-12-02T00:00:00.0000000Z"
+  },
+  "157582": {
+   "end": "2026-12-03T01:00:00.0000000Z",
+   "games": [
+    "CHA @ BOS",
+    "IND @ ATL",
+    "ORL @ DAL",
+    "MEM @ DET",
+    "NYK @ MIL",
+    "LAL @ NOP",
+    "BKN @ OKC",
+    "DEN @ PHI",
+    "TOR @ SAS"
+   ],
+   "recorded": "2026-12-02T06:41:57+00:00",
+   "sport": "nba",
+   "start": "2026-12-03T00:00:00.0000000Z"
   }
  }
 }

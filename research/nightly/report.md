@@ -1,6 +1,6 @@
-> **Data note (2026-12-01):** The NBA 11-30 slate graded tonight was recorded with only 40 Sleeper player lines for 6 games, so its lines-based numbers rest on thin data. Tonight's NBA slate (157564) looks normal at 94 lines for 6 games. The smoke test read 0 NFL lines and 187 NBA lines, so the feed is split by sport after all, and 0 NFL lines on a Tuesday is expected. Smoke test passed.
+> **Data note (2026-12-02):** No slate was graded tonight. The NBA 12-01 slate (157564) had its last tip at 02:00 UTC, and nightly.py waits 5 hours after the last tip, so it doesn't qualify until 07:00 UTC. This run started at 06:41, so it should be graded tomorrow. This is a timing issue, not a data failure. Tonight's NBA slate (157582) was recorded with 96 lines for 9 games. The smoke test passed, but it flagged Tyrese Haliburton (NBA) as an expensive player with no projection, which is likely an injury or inactive status. The smoke test read 248 Sleeper lines for both NFL and NBA tonight, after 0 and 187 last night, so it's still unclear whether that count is split by sport.
 
-# Nightly check - 2026-12-01 06:41 UTC
+# Nightly check - 2026-12-02 06:41 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.76, app 7.75
