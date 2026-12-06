@@ -63,3 +63,21 @@ chance of 1st) did worse than the Tournament engine (-16 +/- 7 points for the be
 across different QBs did slightly better (+2 +/- 5) and was the only version to reach the field's top 0.1% (week 7,
 215.0 vs. a 225.4 winning score). THE Milly tab uses the Tournament engine with five different QB stacks.
 No backtest lineup reached a real winning score.
+
+## Weather (December 6)
+
+`weather_analysis.py` pulls Open-Meteo historical weather (kickoff to +3 hours) for every outdoor main-slate game in
+2026 weeks 2-12 and compares actual with Sleeper-projected production (`weather_rows.json`).
+
+| Conditions | Team-games | QB pass yds (actual/proj) | Receiving yds | Passing-game DK pts | Opposing DST |
+|---|---|---|---|---|---|
+| Indoors | 90 | 1.00 | 1.01 | 1.04 | 0.92 |
+| Calm, dry | 96 | 1.03 | 1.04 | 1.02 | 0.93 |
+| Calm + rain | 20 | 1.05 | 1.05 | 1.04 | 1.07 |
+| Breezy (10-15 mph) + rain | 12 | 0.80 | 0.81 | 0.83 | 1.27 |
+
+Rain lowered QB passing yards about 2.9% per mm during the game (standard error 1.1%); Sleeper does not adjust for
+it. No main slate game had 15+ mph sustained wind through week 12, so wind uses a conservative estimate (from 12 mph,
+-1.2% per mph, counting 60% of gusts) until winter games can measure it. The app scales passing yards/TDs, receiving
+yards/TDs and (half as much) catches, raises the opposing DST by 75% of the passing drop, and trims kickers in rain or
+wind. Indoor and retractable-roof stadiums are never adjusted.

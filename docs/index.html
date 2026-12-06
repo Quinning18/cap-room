@@ -161,9 +161,12 @@ tr.excluded td:not(.lockcell) { opacity: .45; text-decoration: line-through; }
 .sugg span { font-weight: 400; font-size: .8rem; }
 td.slot.cpt { color: var(--gold); }
 .pos-inline { display: none; }
+.wxtag { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: .7rem; font-weight: 600; background: var(--warn-soft); color: var(--warn); }
 @media (max-width: 560px) {
   .c-rank, .c-val, .c-game, .c-pos { display: none; }
   .pos-inline { display: inline !important; }
+  .wxtag { display: block; width: fit-content; margin: 2px 0 0; white-space: normal; }
+  td.player { white-space: normal; }
   .lineup td.muted { display: none; }
   .player small { display: block; margin-left: 0; }
 }
@@ -620,15 +623,91 @@ function marketAdjusted(pr, p, lines) {
   return s;
 }
 
+/* ---------- NFL weather ----------
+   Measured on 2026 weeks 2-12 (research/weather_analysis.py): in rainy outdoor games passing ran about 20% under
+   Sleeper's projections (about -3% per mm of rain during the game) and opposing defenses about 25% over, so Sleeper
+   does not adjust for rain. Strong wind could not be measured yet (no 15+ mph main-slate games), so wind uses a
+   conservative estimate. Forecasts come from Open-Meteo for the kickoff-to-+3h window; indoor stadiums are skipped. */
+const STADIUMS = {   // home team: [lat, lon, roof]; retractable roofs count as covered
+  BAL: [39.278, -76.623, "open"], BUF: [42.774, -78.787, "open"], CAR: [35.226, -80.853, "open"], CHI: [41.862, -87.617, "open"],
+  CIN: [39.095, -84.516, "open"], CLE: [41.506, -81.700, "open"], DEN: [39.744, -105.020, "open"], GB: [44.501, -88.062, "open"],
+  JAX: [30.324, -81.638, "open"], KC: [39.049, -94.484, "open"], MIA: [25.958, -80.239, "open"], NE: [42.091, -71.264, "open"],
+  NYG: [40.814, -74.074, "open"], NYJ: [40.814, -74.074, "open"], PHI: [39.901, -75.168, "open"], PIT: [40.447, -80.016, "open"],
+  SEA: [47.595, -122.332, "open"], SF: [37.403, -121.970, "open"], TB: [27.976, -82.503, "open"], TEN: [36.166, -86.771, "open"],
+  WAS: [38.908, -76.864, "open"],
+  ATL: [33.755, -84.401, "roof"], DET: [42.340, -83.046, "roof"], MIN: [44.974, -93.258, "roof"], NO: [29.951, -90.081, "roof"],
+  LV: [36.091, -115.184, "roof"], LAR: [33.953, -118.339, "roof"], LAC: [33.953, -118.339, "roof"], IND: [39.760, -86.164, "roof"],
+  HOU: [29.685, -95.411, "roof"], DAL: [32.748, -97.093, "roof"], ARI: [33.528, -112.263, "roof"],
+};
+const homeOf = p => (p.game || "").split(" @ ")[1] || null;
+
+function weatherFactors(wind, gust, rain) {
+  // Gusts disrupt passing and kicking even when the average speed is moderate: count 60% of the gust speed
+  // when that is higher than the sustained wind.
+  const eff = Math.max(wind, 0.6 * gust);
+  const rainCut = Math.min(0.15, 0.03 * rain);
+  const windCut = Math.min(0.25, 0.012 * Math.max(0, eff - 12));
+  const pass = 1 - Math.min(0.35, rainCut + windCut);
+  const kick = 1 - (rain >= 1 ? 0.05 : 0) - (eff >= 15 ? 0.10 : 0);
+  const parts = [];
+  if (rain >= 0.5) parts.push(`Rain ${rain.toFixed(1)}mm`);
+  if (eff >= 12) parts.push(gust >= wind + 8 ? `gusts ${Math.round(gust)}` : `wind ${Math.round(wind)}`);
+  const label = parts.join(", ");
+  return { wind, gust, rain, pass, kick, label: label.charAt(0).toUpperCase() + label.slice(1) + ` (pass ${Math.round(100 * (pass - 1))}%)`, active: pass < 0.98 || kick < 0.98 };
+}
+
+async function nflWeather(players) {
+  const out = new Map();   // home team -> factors
+  if (isNBA()) return out;
+  const games = new Map();
+  for (const p of players) { const h = homeOf(p); if (h && p.start && !games.has(h)) games.set(h, p.start); }
+  await Promise.all([...games].map(async ([home, start]) => {
+    const s = STADIUMS[home];
+    if (!s || s[2] !== "open") return;
+    const t0 = new Date(start);
+    if (isNaN(t0) || t0 - Date.now() > 14 * 864e5 || Date.now() - t0 > 4 * 3600e3) return;
+    const day = d => d.toISOString().slice(0, 10);
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${s[0]}&longitude=${s[1]}&hourly=precipitation,wind_speed_10m,wind_gusts_10m` +
+      `&wind_speed_unit=mph&timezone=UTC&start_date=${day(t0)}&end_date=${day(new Date(t0.getTime() + 864e5))}`;
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
+      const h = (await (await fetch(url, { signal: ctrl.signal })).json()).hourly;
+      clearTimeout(t);
+      const idx = h.time.map((x, i) => [new Date(x + "Z"), i]).filter(([d]) => d >= new Date(t0.getTime() - 1800e3) && d <= new Date(t0.getTime() + 3 * 3600e3)).map(([, i]) => i);
+      if (!idx.length) return;
+      const wind = idx.reduce((a, i) => a + (h.wind_speed_10m[i] || 0), 0) / idx.length;
+      const gust = Math.max(...idx.map(i => h.wind_gusts_10m[i] || 0));
+      const rain = idx.reduce((a, i) => a + (h.precipitation[i] || 0), 0);
+      out.set(home, weatherFactors(wind, gust, rain));
+    } catch { /* no forecast: no adjustment */ }
+  }));
+  return out;
+}
+
+// Scale the passing game for a weather factor f; catches move half as much as yards and touchdowns.
+function weatherStats(stats, f) {
+  if (f >= 0.999) return stats;
+  const s = { ...stats };
+  for (const k of ["pass_yd", "pass_td", "pass_2pt", "rec_yd", "rec_td", "rec_2pt"]) if (s[k] != null) s[k] = +s[k] * f;
+  if (s.rec != null) s.rec = +s.rec * (1 - (1 - f) / 2);
+  return s;
+}
+
 async function attachProjections(players, games, source) {
-  const [{ rows, label }, lines] = await Promise.all([isNBA() ? nbaProjections(players) : nflProjections(games), marketData(), loadTuning()]);
+  const [{ rows, label }, lines, , wxMap] = await Promise.all([isNBA() ? nbaProjections(players) : nflProjections(games), marketData(), loadTuning(), nflWeather(players)]);
+  state.weather = wxMap;
   const idx = indexProjections(rows);
   let newest = 0;
   for (const p of players) {
     const pr = findProjection(idx, p);
     if (pr) newest = Math.max(newest, +pr.updated_at || +pr.last_modified || 0);
-    const stats = pr ? marketAdjusted(pr, p, lines) : null;
+    let stats = pr ? marketAdjusted(pr, p, lines) : null;
+    const wx = isNBA() ? null : wxMap.get(homeOf(p));
+    p.wx = wx && wx.active ? wx : null;
+    if (stats && p.wx && !["DST", "K"].includes(p.pos)) stats = weatherStats(stats, p.wx.pass);
     let pts = pr ? (isNBA() ? dkPointsNBA(stats) : dkPointsNFL(stats, p.pos)) : 0;
+    if (p.wx && p.pos === "DST") pts *= 1 + 0.75 * (1 - p.wx.pass);   // defenses gain when the opponent can't throw
+    if (p.wx && p.pos === "K") pts *= p.wx.kick;
     p.sid = pr ? pr.player_id : null;
     p.sleeper = pts;
     // NBA blend of 60% Sleeper + 40% season average (DraftKings FPPG): more accurate per player,
@@ -641,7 +720,9 @@ async function attachProjections(players, games, source) {
   const clock = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   const changed = newest ? new Date(newest).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
   const stale = newest && Date.now() - newest > 60 * 60 * 1000;
-  setStatus(`<span>${SP().name} ${M().name}</span><span>${label}</span><span>Salary cap <b class="num">${fmt$(state.cap)}</b></span>` +
+  const wxGames = [...(wxMap || new Map()).entries()].filter(([, w]) => w.active);
+  const wxNote = wxGames.length ? `<span>Weather: <b>${wxGames.length}</b> game${wxGames.length > 1 ? "s" : ""} adjusted (${wxGames.map(([h]) => h).join(", ")})</span>` : "";
+  setStatus(`<span>${SP().name} ${M().name}</span><span>${label}</span>${wxNote}<span>Salary cap <b class="num">${fmt$(state.cap)}</b></span>` +
     `<span><b>${players.filter(p => p.proj > 0).length}</b> projected players</span><span>Salaries: ${esc(source)}</span><span>Loaded ${clock(Date.now())}</span>` +
     (changed ? `<span>Sleeper last updated projections <b>${changed}</b>${stale ? " - press Refresh close to lock to catch late injury news" : ""}</span>` : ""));
 }
@@ -839,7 +920,7 @@ function renderBoard() {
     <td class="lockcell"><button type="button" class="lockbtn" data-lock="any" data-pid="${pidAttr}" aria-pressed="${lk === "any"}">${lk === "any" ? "Locked" : "Lock"}</button>${sd
       ? `<button type="button" class="lockbtn" data-lock="cpt" data-pid="${pidAttr}" aria-pressed="${lk === "cpt"}">CPT</button>` : ""}<button type="button" class="lockbtn out" data-lock="out" data-pid="${pidAttr}" aria-pressed="${ex}" aria-label="Exclude ${esc(p.name)}">Out</button></td>
     <td class="r num muted c-rank">${i + 1}</td>
-    <td class="player">${esc(p.name)}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ""}<small>${esc(p.team)}<span class="pos-inline"> - ${esc(p.pos)}</span></small></td>
+    <td class="player">${esc(p.name)}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ""}<small>${esc(p.team)}<span class="pos-inline"> - ${esc(p.pos)}</span>${p.wx ? `<span class="wxtag">${esc(p.wx.label)}</span>` : ""}</small></td>
     <td class="c-pos"><span class="pos">${esc(p.pos)}</span></td>
     <td class="r num"><b>${p.proj.toFixed(2)}</b></td>
     <td class="r num">${fmt$(p.salary)}${sd ? `<small class="muted"> / ${fmt$(p.cptSalary)}</small>` : ""}</td>
