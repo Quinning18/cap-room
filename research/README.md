@@ -68,11 +68,18 @@ reproduced weeks 4, 5, 6, 9 and 12 exactly; ties (week 10) and weeks without a r
 Week 12 (ThatStunna, 217.65; Stroud + Collins with a Zay Flowers bring-back, Taylor, Hampton and Stevenson, Jets DST) fits the
 pattern: QB + 1 teammate, a bring-back, 3 RBs, and no projected-tier deep plays but a 6.6%-owned Stevenson for 45.
 
-`milly_bt.py` then built 5 lineups per week from pre-game data and compared them with the real winning score
+`milly_bt.py` builds 5 lineups per week from pre-game data and compares them with the real winning score
 (`results_milli_*.jsonl`). Forcing the winners' patterns (bring-back on every lineup, leverage, picking by estimated
-chance of 1st) did worse than the Tournament engine (-16 +/- 7 points for the best of 5); spreading the five lineups
-across different QBs did slightly better (+2 +/- 5) and was the only version to reach the field's top 0.1% (week 7,
-215.0 vs. a 225.4 winning score). THE Milly tab uses the Tournament engine with five different QB stacks.
+chance of 1st) did worse than the Tournament engine (-16 +/- 7 points for the best of 5, weeks 2-11).
+
+Spreading the five lineups across different QBs: the first run (weeks 2-11, `results_milli_spread.jsonl`) showed
++2 +/- 5 and the only top-0.1% lineup (week 7, 215.0). The December 6 rerun through week 12
+(`results_milli_spread_w12.jsonl`) showed -3.2 +/- 2.3 and no top-0.1% lineup. The two runs agree exactly through
+week 5 and then drift, because the backtest solver stops at a 5-second time limit and a few solves land on slightly
+different lineups depending on machine load. Conclusion: different QBs vs. the plain Tournament top 5 is within
+noise either way (a bigger candidate pool, T+M, was +1.5 +/- 1.5). THE Milly keeps five different QB stacks because
+they spread risk across games at no measurable cost. Week 12: every version's best lineup scored 159.0, 58.6 short
+of the 217.65 winner (the best of 400 simulated field lineups was 205.6).
 No backtest lineup reached a real winning score.
 
 ## Weather (December 6)
