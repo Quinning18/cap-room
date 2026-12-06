@@ -1,0 +1,24 @@
+{
+ "updated": "2026-12-06",
+ "weeks": "1-12",
+ "lineups": 12,
+ "stat_weeks": "2-12",
+ "stacked": 11,
+ "bringback": 9,
+ "stack_avg": 1.5,
+ "stack_field": 0.84,
+ "max_game": 3.4,
+ "max_game_field": 2.6,
+ "deep": 1.2,
+ "deep_field": 0.7,
+ "dst_vs_own": 0,
+ "proj_vs_best": 0.89,
+ "score_min": 210.5,
+ "score_max": 273.98,
+ "latest": {
+  "week": 12,
+  "winner": "ThatStunna",
+  "score": 217.65,
+  "source": "https://dknetwork.draftkings.com/2026/11/30/draftkings-nfl-millionaire-winning-lineup-breakdown-for-week-12/"
+ }
+}

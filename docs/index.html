@@ -284,14 +284,15 @@ td.slot.cpt { color: var(--gold); }
         <div class="millinote" id="millinote" hidden>THE Milly builds for DraftKings' NFL Millionaire Maker, which runs on the NFL Sunday main slate (Classic).
           <button type="button" id="millisw">Switch to NFL Classic</button></div>
         <details class="millifacts" open>
-          <summary>What won the 2026 Millionaire Makers (weeks 1-11)</summary>
+          <summary id="millysum">What won the 2026 Millionaire Makers (weeks 1-12)</summary>
           <ul>
-            <li><b>Stacked QBs:</b> 9 of 11 winners paired their QB with teammates (1.6 on average, vs 0.8 in a typical lineup).</li>
-            <li><b>Bring-backs:</b> 8 of 11 added a player from the QB's opponent, and winners used 3-5 players from one game.</li>
-            <li><b>Leverage:</b> winners carried 1-2 players projected outside the top tier; low-owned QBs (Maye 4.3%, Love 2.8%, Burrow 8.5%) won often.</li>
-            <li><b>No defense against your own players</b> in any winner; 3 RBs or 2 TEs showed up often. Winning scores: 210-274.</li>
+            <li id="millystack"><b>Stacked QBs:</b> 11 of 12 winners paired their QB with teammates (1.5 on average, vs 0.8 in a typical lineup).</li>
+            <li id="millybring"><b>Bring-backs:</b> 9 of 12 added a player from the QB's opponent, and winners used 3-5 players from one game (3.4 on average, vs 2.6).</li>
+            <li id="millydeep"><b>Leverage:</b> winners carried 1-2 players projected outside the top tier (1.2 on average, vs 0.7); low-owned QBs (Maye 4.3%, Love 2.8%, Burrow 8.5%) won often.</li>
+            <li id="millydst"><b>No defense against your own players</b> in any winner; 3 RBs or 2 TEs showed up often. Winning scores: 210-274.</li>
             <li><b>What the test showed:</b> forcing these patterns onto every lineup did worse than the Tournament engine, which already stacks with bring-backs.
               Spreading five entries across different QB stacks helped, so THE Milly does that.</li>
+            <li id="millylatest"><b>Latest winner:</b> week 12, ThatStunna, 217.65 points.</li>
           </ul>
         </details>
         <div class="settings-grid"><label for="millientries">Contest entries <input type="number" id="millientries" min="1000" step="1000" value="150000"></label>
@@ -550,6 +551,24 @@ const LINES_URL = "https://api.sleeper.app/lines/available?dynamic=true";
 /* Tunable settings, adjusted nightly by research/nightly.py (docs/tuning.json). Defaults are used if the
    file is missing, and any value outside its allowed range is ignored. */
 const TUNING = { lineWeight: { nba: 0.5, nfl: 0.5 }, sd: { nba: [4, 0.2], nfl: [2, 0.45], nflDst: 5.2 } };
+// THE Milly "What won" card: research/milly_analysis.py rewrites docs/milly.json each week; the static text is the fallback.
+async function loadMillyFacts() {
+  try {
+    const m = await (await fetch("milly.json", { cache: "no-store" })).json();
+    if (!(m.lineups > 0)) return;
+    const n = m.lineups, set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    set("millysum", `What won the 2026 Millionaire Makers (weeks ${esc(m.weeks)})`);
+    set("millystack", `<b>Stacked QBs:</b> ${m.stacked} of ${n} winners paired their QB with teammates (${m.stack_avg} on average, vs ${m.stack_field} in a typical lineup).`);
+    set("millybring", `<b>Bring-backs:</b> ${m.bringback} of ${n} added a player from the QB's opponent, and winners used 3-5 players from one game (${m.max_game} on average, vs ${m.max_game_field}).`);
+    set("millydeep", `<b>Leverage:</b> winners carried 1-2 players projected outside the top tier (${m.deep} on average, vs ${m.deep_field}); low-owned QBs (Maye 4.3%, Love 2.8%, Burrow 8.5%) won often.`);
+    set("millydst", `<b>No defense against your own players</b> in ${m.dst_vs_own ? `all but ${m.dst_vs_own}` : "any"} winner${m.dst_vs_own ? "s" : ""}; 3 RBs or 2 TEs showed up often. Winning scores: ${Math.floor(m.score_min)}-${Math.round(m.score_max)}.`);
+    const L = m.latest;
+    if (L) set("millylatest", `<b>Latest winner:</b> week ${+L.week}, ${esc(L.winner)}, ${(+L.score).toFixed(2)} points` +
+      (/^https:\/\/dknetwork\.draftkings\.com\//.test(L.source || "") ? ` (<a href="${esc(L.source)}" target="_blank" rel="noopener">recap</a>).` : "."));
+  } catch { /* keep the static text */ }
+}
+
 async function loadTuning() {
   if (state.tuned) return;
   state.tuned = true;
@@ -1859,6 +1878,7 @@ $("slate").addEventListener("change", async e => {
 });
 ["minqb", "minsal", "minnba", "noq"].forEach(id => $(id).addEventListener("change", () => { if (state.lastBuild) runBuild(state.lastBuild); }));
 loadAll();
+loadMillyFacts();
 </script>
 </body>
 </html>

@@ -25,7 +25,18 @@ A scheduled task runs this every night at about 1am Central. It keeps Cap Room's
    `research/nightly/report.md`.
 6. **Look for data problems** in the run output: many projected players missing, a sport with no lines for
    several nights, grading failures. Note anything notable at the top of `report.md`.
-7. **Commit and push** `research/nightly/`, `docs/tuning.json` and any fix to `main` with a message that
+7. **Millionaire Maker winner (Monday and Tuesday nights).** `python3 research/milly_update.py`
+   - If it reports a new week with exactly one matching lineup, open the recap link it prints, check that the
+     nine names and the winner match the recap, then run `python3 research/milly_update.py --add <week>`.
+   - If there is no single match (a tie, a renamed player, no slate ID in `nightly/history.json`), add the entry to
+     `research/milly_winners.json` by hand from the recap: week, Sunday date, main-slate DraftKings ID, winner,
+     score, recap link and the nine player names as DraftKings spells them. Never copy recap text into the repo.
+   - Then run `python3 research/milly_analysis.py`. It must print the new week with the computed score within
+     4.5 points of the published one and no `PROBLEM:` lines; it rewrites `docs/milly.json` and
+     `research/milly_features.json`. If a lineup will not verify, leave it out and note it at the top of `report.md`.
+   - Add one line to `report.md` (week, winner, score, stack / bring-back / most-from-one-game).
+8. **Commit and push** `research/nightly/`, `docs/tuning.json`, any Milly update (`research/milly_winners.json`,
+   `research/milly_features.json`, `docs/milly.json`) and any fix to `main` with a message that
    summarizes the report (graded slates, cash/top-1% results, changes). Never rewrite history or delete data.
 
 ## What the guardrails allow

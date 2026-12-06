@@ -1,59 +1,68 @@
-"""What did the 2026 DraftKings NFL Millionaire Maker winners have in common?
+"""What do DraftKings NFL Millionaire Maker winners have in common? (updated weekly)
 
-Winning lineups come from DraftKings Network's weekly "Millionaire Winning Lineup" recaps (weeks 1-11, 2026).
-Each lineup is matched to that week's DraftKings salaries and Sleeper's pre-game projections, then compared with
-a field of 400 typical lineups (optimizer on noisy projections, half QB-stacked) on the same slate.
+Winning lineups live in research/milly_winners.json (from DraftKings Network's weekly "Millionaire Winning Lineup"
+recaps). Each lineup is matched to that week's DraftKings salaries and Sleeper projections/stats (downloaded and
+cached in research/.cache), its score is checked against the published winning score, and its traits are compared
+with 200 typical lineups on the same slate. Writes research/milly_features.json and docs/milly.json (THE Milly card).
 
-Usage: python3 research/milly_analysis.py
+Usage: python3 research/milly_analysis.py            full analysis
+       python3 research/milly_analysis.py --check    only verify every winner's score (fast)
 """
-import sys, os, json, collections, statistics as st
+import sys, os, json, time, collections, statistics as st, urllib.request
+from datetime import date
 import numpy as np
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
 import backtest as B
-from data import BT, load_nfl
+from data import nfl_proj_dk, nfl_act_dk
+B.SPORT = "nfl"
+CACHE = os.path.join(HERE, ".cache"); os.makedirs(CACHE, exist_ok=True)
+UA = {"User-Agent": "cap-room-research/1.0 (+https://github.com/Quinning18/cap-room)"}
+POS = "".join(f"&position[]={p}" for p in ("QB", "RB", "WR", "TE", "DEF"))
+TOLERANCE = 4.5   # our DST scoring misses rare plays (blocked extra points, two-point returns)
 
-# Winners as published (player names; team inferred from that week's DraftKings slate).
-WINNERS = {
-    1:  ["Derrick Henry", "Jahmyr Gibbs", "D'Andre Swift", "Jalen Coker", "D.J. Moore", "Steelers", "Jordan Love", "Christian Watson", "Dallas Goedert"],
-    2:  ["Dalton Schultz", "Patriots", "Brock Purdy", "Christian McCaffrey", "George Kittle", "J.K. Dobbins", "Jaxon Smith-Njigba", "CeeDee Lamb", "Tre Tucker"],
-    3:  ["Geno Smith", "Kenyon Sadiq", "Garrett Wilson", "Jahmyr Gibbs", "Jameson Williams", "Jaxon Smith-Njigba", "Jaylen Warren", "Juwan Johnson", "Vikings"],
-    4:  ["Dak Prescott", "CeeDee Lamb", "Nico Collins", "Javonte Williams", "Kyren Williams", "Zach Ertz", "Zay Flowers", "Jaguars", "T.J. Hockenson"],
-    5:  ["Drake Maye", "DeMario Douglas", "Jaylen Warren", "Christian Watson", "D'Andre Swift", "Jets", "Isaiah Likely", "Tre' Harris", "Jahmyr Gibbs"],
-    6:  ["Michael Penix Jr.", "D'Andre Swift", "Chuba Hubbard", "Germie Bernard", "Malik Nabers", "Isaiah Likely", "Xavier Worthy", "Kenneth Walker III", "Chiefs"],
-    7:  ["Tony Pollard", "Braelon Allen", "Buccaneers", "Tee Higgins", "Colby Parkinson", "Ashton Jeanty", "Jared Goff", "Amon-Ra St. Brown", "Jameson Williams"],
-    8:  ["Joe Burrow", "Tee Higgins", "Ja'Marr Chase", "Braelon Allen", "Bhayshul Tuten", "Gunnar Helm", "Harold Fannin Jr.", "Michael Wilson", "Patriots"],
-    9:  ["Kenneth Walker III", "Chiefs", "Jonah Coleman", "Greg Dulcich", "Darren Waller", "Jordan Love", "Christian Watson", "Matthew Golden", "DeMario Douglas"],
-    10: ["Brock Purdy", "Christian McCaffrey", "George Pickens", "Emmett Johnson", "Chuba Hubbard", "Gavin Bartholomew", "Deebo Samuel Sr.", "Jordyn Tyson", "Seahawks"],
-    11: ["Dak Prescott", "CeeDee Lamb", "Emmett Johnson", "Jonah Coleman", "Travis Kelce", "Khalil Shakir", "Chimere Dike", "Breece Hall", "Jets"],
-}
-WINNERS_10B = ["Brock Purdy", "Christian McCaffrey", "George Pickens", "Emmett Johnson", "Chuba Hubbard", "Gavin Bartholomew", "KC Concepcion Jr.", "Parker Washington", "Dolphins"]
-GROUPS = {2: 153428, 3: 153769, 4: 154078, 5: 154468, 6: 154941, 7: 155198, 8: 153728, 9: 155994, 10: 156416, 11: 156561}
+def cached(name, url):
+    path = os.path.join(CACHE, name)
+    if not os.path.exists(path):
+        for k in range(3):
+            try:
+                data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90).read(); break
+            except Exception:
+                time.sleep(2 ** k); data = None
+        if data is None: raise RuntimeError(f"could not download {url}")
+        open(path, "wb").write(data)
+    return json.load(open(path))
 
-def players_for(week):
-    gid = GROUPS[week]
-    dg = json.load(open(f"{BT}/dg/{gid}.json"))["draftables"]
-    nfl = load_nfl()
-    wk = nfl[week]
-    idx = {}; defs = {}
-    for p in wk.values():
-        if p["pos"] == "DEF": defs[p["team"]] = p
-        else: idx[(B.norm(p["name"]), p["team"])] = p
+def players_for(week, gid, season="2026"):
+    dg = cached(f"dg_{gid}.json", f"https://api.draftkings.com/draftgroups/v1/draftgroups/{gid}/draftables")["draftables"]
+    proj = cached(f"nfl_proj_{season}_{week}.json", f"https://api.sleeper.com/projections/nfl/{season}/{week}?season_type=regular{POS}")
+    stats = cached(f"nfl_stats_{season}_{week}.json", f"https://api.sleeper.com/stats/nfl/{season}/{week}?season_type=regular{POS}")
+    A = {r["player_id"]: r for r in stats if r.get("stats")}
+    idx, defs = {}, {}
+    for r in proj:
+        if not r.get("stats") or not r.get("player"): continue
+        pos = r["player"].get("position")
+        if pos == "DEF": defs[r.get("team")] = r
+        elif pos in ("QB", "RB", "WR", "TE"): idx[(B.norm(f"{r['player'].get('first_name','')} {r['player'].get('last_name','')}"), r.get("team"))] = r
     out = {}
     for x in dg:
         if x["playerId"] in out or x.get("isDisabled"): continue
         pos, team = x["position"], x["teamAbbreviation"]
-        sp = defs.get(team) if pos == "DST" else idx.get((B.norm(x["displayName"]), team))
+        r = defs.get(team) if pos == "DST" else idx.get((B.norm(x["displayName"]), team))
+        a = A.get(r["player_id"]) if r else None
+        spos = "DEF" if pos == "DST" else pos
+        played = bool(a and (spos == "DEF" or float(a["stats"].get("gp") or 0) > 0))
         out[x["playerId"]] = dict(name=x["displayName"], pos=pos, team=team, salary=x["salary"], game=x["competition"]["name"],
-                                  opp=sp["opp"] if sp else None, proj=sp["proj"] if sp else 0.0, act=(sp["act"] or 0.0) if sp else 0.0,
-                                  status=x.get("status") or "None")
+                                  opp=r.get("opponent") if r else None, proj=nfl_proj_dk(r["stats"], spos) if r else 0.0,
+                                  act=nfl_act_dk(a["stats"], spos) if played else 0.0, status=x.get("status") or "None")
     return list(out.values())
 
 def find(players, name):
     n = B.norm(name)
-    hits = [p for p in players if B.norm(p["name"]) == n or (p["pos"] == "DST" and B.norm(p["name"]) == n)]
-    if not hits:   # last-name + first initial fallback
-        hits = [p for p in players if B.norm(p["name"]).split()[-1] == n.split()[-1] and B.norm(p["name"])[0] == n[0]]
-    return hits[0] if hits else None
+    hits = [p for p in players if B.norm(p["name"]) == n]
+    if not hits:
+        hits = [p for p in players if B.norm(p["name"]).split()[-1:] == n.split()[-1:] and B.norm(p["name"])[:1] == n[:1]]
+    return hits[0] if len(hits) == 1 else None
 
 def features(lu, players):
     qb = next((p for p in lu if p["pos"] == "QB"), None)
@@ -65,54 +74,66 @@ def features(lu, players):
     rank = {}
     for pos in ("QB", "RB", "WR", "TE", "DST"):
         for i, p in enumerate(sorted([q for q in players if q["pos"] == pos], key=lambda q: -q["proj"])): rank[id(p)] = i + 1
-    return dict(
-        stack=len(mates), stack_pass=sum(p["pos"] in ("WR", "TE") for p in mates), bringback=len(bring),
-        max_game=max(games.values()), games=len(games), salary=sum(p["salary"] for p in lu),
-        rb=sum(p["pos"] == "RB" for p in lu), te=sum(p["pos"] == "TE" for p in lu), wr=sum(p["pos"] == "WR" for p in lu),
-        dst_with_rb=bool(dst and any(p["pos"] == "RB" and p["team"] == dst["team"] for p in lu)),
-        dst_vs_own=bool(dst and any(p["pos"] != "DST" and p["team"] == dst["opp"] for p in lu)),
-        proj=sum(p["proj"] for p in lu), act=sum(p["act"] for p in lu),
-        deep=sum(rank.get(id(p), 99) > {"QB": 12, "RB": 24, "WR": 36, "TE": 12, "DST": 12}[p["pos"]] for p in lu),
-        cheap=sum(p["salary"] <= (3500 if p["pos"] != "DST" else 2600) for p in lu),
-        qb_rank=rank.get(id(qb), 99) if qb else 99,
-    )
+    deep_cut = {"QB": 12, "RB": 24, "WR": 36, "TE": 12, "DST": 12}
+    return dict(stack=len(mates), bringback=len(bring), max_game=max(games.values()), games=len(games),
+                salary=sum(p["salary"] for p in lu), rb=sum(p["pos"] == "RB" for p in lu), te=sum(p["pos"] == "TE" for p in lu),
+                dst_vs_own=bool(dst and any(p["pos"] != "DST" and p["team"] == dst["opp"] for p in lu)),
+                proj=sum(p["proj"] for p in lu), act=sum(p["act"] for p in lu),
+                deep=sum(rank.get(id(p), 99) > deep_cut[p["pos"]] for p in lu))
 
 def main():
-    B.SPORT = "nfl"
-    rows, base = [], collections.defaultdict(list)
+    winners = json.load(open(os.path.join(HERE, "milly_winners.json")))
+    check_only = "--check" in sys.argv
+    rows, problems, field = [], [], []
     rng = np.random.default_rng(5)
-    for week, names in sorted(WINNERS.items()):
-        if week not in GROUPS: continue
-        players = players_for(week)
-        for label, nm in [(f"wk{week}", names)] + ([("wk10b", WINNERS_10B)] if week == 10 else []):
-            lu = [find(players, n) for n in nm]
-            missing = [n for n, p in zip(nm, lu) if p is None]
-            lu = [p for p in lu if p]
-            f = features(lu, players)
-            P = [p for p in players if p["status"] not in B.NEVER and p["proj"] > 0]
-            proj = np.array([p["proj"] for p in P])
-            best = B.Model(P).solve(proj)
-            f["proj_vs_best"] = f["proj"] / sum(P[i]["proj"] for i in best)
-            rows.append((label, f, missing))
-        # typical field on this slate
+    done_field = set()
+    for w in winners:
+        if not w.get("gid"): continue
+        players = players_for(w["week"], w["gid"])
+        lu = [find(players, n) for n in w["players"]]
+        missing = [n for n, p in zip(w["players"], lu) if p is None]
+        if missing:
+            problems.append(f"week {w['week']} {w['winner']}: could not match {', '.join(missing)}"); continue
+        f = features(lu, players)
+        if abs(f["act"] - w["score"]) > TOLERANCE:
+            problems.append(f"week {w['week']} {w['winner']}: computed {f['act']:.2f} vs published {w['score']}"); continue
         P = [p for p in players if p["status"] not in B.NEVER and p["proj"] > 0]
-        proj = np.array([p["proj"] for p in P]); base_m = B.Model(P); stk = B.Model(P, stack=1, no_def_vs_off=True)
-        bestp = sum(P[i]["proj"] for i in base_m.solve(proj))
+        best = B.Model(P).solve(np.array([p["proj"] for p in P]))
+        f["proj_vs_best"] = f["proj"] / sum(P[i]["proj"] for i in best)
+        rows.append((w, f))
+        print(f"week {w['week']:2} {w['winner'][:18]:18} computed {f['act']:7.2f} published {w['score']:7.2f}  stack {f['stack']} bring-back {f['bringback']} "
+              f"max-game {f['max_game']} deep {f['deep']}", flush=True)
+        if check_only or w["week"] in done_field: continue
+        done_field.add(w["week"])
+        proj = np.array([p["proj"] for p in P]); m0 = B.Model(P); m1 = B.Model(P, stack=1, no_def_vs_off=True)
+        bestp = sum(P[i]["proj"] for i in best)
         for k in range(200):
-            lu = (stk if k % 2 else base_m).solve(proj * np.exp(rng.normal(0, .15, len(P))))
-            if lu:
-                f = features([P[i] for i in lu], players); f["proj_vs_best"] = f["proj"] / bestp
-                base[week].append(f)
-        print(f"week {week} done", file=sys.stderr, flush=True)
-    keys = ["stack", "stack_pass", "bringback", "max_game", "games", "salary", "rb", "te", "dst_with_rb", "dst_vs_own", "deep", "cheap", "qb_rank", "proj_vs_best"]
-    print(f"{'lineup':7} " + " ".join(f"{k[:10]:>10}" for k in keys) + "  missing")
-    for label, f, miss in rows:
-        print(f"{label:7} " + " ".join(f"{float(f[k]):10.2f}" for k in keys) + ("  " + ",".join(miss) if miss else ""))
-    allb = [f for v in base.values() for f in v]
-    print(f"{'WINNERS':7} " + " ".join(f"{st.mean(float(f[k]) for _, f, _ in rows):10.2f}" for k in keys))
-    print(f"{'FIELD':7} " + " ".join(f"{st.mean(float(f[k]) for f in allb):10.2f}" for k in keys))
-    json.dump({"winners": [(l, f) for l, f, _ in rows], "field_mean": {k: st.mean(float(f[k]) for f in allb) for k in keys}},
-              open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "milly_features.json"), "w"), indent=1, default=float)
+            lu2 = (m1 if k % 2 else m0).solve(proj * np.exp(rng.normal(0, .15, len(P))))
+            if lu2:
+                ff = features([P[i] for i in lu2], players); ff["proj_vs_best"] = ff["proj"] / bestp; field.append(ff)
+    for p in problems: print("PROBLEM:", p)
+    if check_only or not rows: return 1 if problems else 0
+    keys = ["stack", "bringback", "max_game", "games", "rb", "te", "dst_vs_own", "deep", "proj_vs_best"]
+    W = {k: st.mean(float(f[k]) for _, f in rows) for k in keys}
+    F = {k: st.mean(float(f[k]) for f in field) for k in keys}
+    for k in keys: print(f"{k:14} winners {W[k]:6.2f}   typical {F[k]:6.2f}")
+    weeks = sorted({w['week'] for w in winners})
+    allw = [w for w in winners]
+    summary = {
+        "updated": date.today().isoformat(), "weeks": f"{weeks[0]}-{weeks[-1]}", "lineups": len(rows),
+        "stat_weeks": f"{rows[0][0]['week']}-{rows[-1][0]['week']}",
+        "stacked": sum(f["stack"] >= 1 for _, f in rows), "bringback": sum(f["bringback"] >= 1 for _, f in rows),
+        "stack_avg": round(W["stack"], 2), "stack_field": round(F["stack"], 2), "max_game": round(W["max_game"], 1),
+        "max_game_field": round(F["max_game"], 1), "deep": round(W["deep"], 1), "deep_field": round(F["deep"], 1),
+        "dst_vs_own": sum(f["dst_vs_own"] for _, f in rows), "proj_vs_best": round(W["proj_vs_best"], 2),
+        "score_min": min(w["score"] for w in allw), "score_max": max(w["score"] for w in allw),
+        "latest": {k: allw[-1][k] for k in ("week", "winner", "score", "source")},
+    }
+    json.dump(summary, open(os.path.join(ROOT, "docs", "milly.json"), "w"), indent=1)
+    json.dump({"winners": [(f"wk{w['week']} {w['winner']}", f) for w, f in rows], "field_mean": F},
+              open(os.path.join(HERE, "milly_features.json"), "w"), indent=1, default=float)
+    print("wrote docs/milly.json:", json.dumps(summary))
+    return 1 if problems else 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

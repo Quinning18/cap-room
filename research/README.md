@@ -41,21 +41,32 @@ slate are judged against the same 400-lineup evaluation field on actual results,
 Only the larger candidate search beat the old engine in both sports by more than one standard error.
 Absolute returns are against a simulated field and run high; compare variants, not dollar amounts.
 
-## DraftKings NFL Millionaire Maker winners (November 29)
+## DraftKings NFL Millionaire Maker winners (updated weekly; through week 12)
 
-`milly_analysis.py` matches the published winning lineups for 2026 weeks 1-11 (source: DraftKings Network's weekly
-"Millionaire Winning Lineup" recaps) to each week's salaries and Sleeper projections. Our scoring reproduces the
-published winning scores exactly in 10 of 11 weeks (week 7 is 4 points short: a blocked extra point and a two-point
-return by the Bucs DST that our DST scoring does not count).
+Winning lineups are in `milly_winners.json` (source: DraftKings Network's weekly "Millionaire Winning Lineup" recaps;
+only the players, score and link are stored). `milly_analysis.py` matches them to each week's DraftKings salaries and
+Sleeper projections/stats (downloading and caching what it needs in `research/.cache`), refuses any lineup whose
+computed score is more than 4.5 points off the published score, and writes `docs/milly.json`, which THE Milly tab's
+"What won" card reads. Our scoring reproduces every published score to within 0.01 except week 7 (4 points short: a
+blocked extra point and a two-point return by the Bucs DST that our DST scoring does not count). Week 1 has no
+DraftKings slate ID on file, so its traits are not compared.
 
-| Trait (weeks 2-11) | Winners | Typical lineup |
+`milly_update.py` is the weekly step: it finds new recaps through DraftKings Network's search API, reads the
+"Name (12.3 FPTS)" mentions, matches them to that Sunday's main slate (from `nightly/history.json`) and proposes the
+one legal lineup whose points add up to the published winning score (`--add N` saves it). Tested on past weeks it
+reproduced weeks 4, 5, 6, 9 and 12 exactly; ties (week 10) and weeks without a recorded slate ID need a hand entry.
+
+| Trait (weeks 2-12, 12 lineups incl. the week 10 tie) | Winners | Typical lineup |
 |---|---|---|
-| QB teammates in lineup | 1.55 (9 of 11 stacked) | 0.83 |
-| Bring-back from QB's opponent | 0.82 (8 of 11) | 0.33 |
-| Most players from one game | 3.45 | 2.61 |
+| QB teammates in lineup | 1.50 (11 of 12 stacked) | 0.84 |
+| Bring-back from QB's opponent | 0.83 (9 of 12) | 0.31 |
+| Most players from one game | 3.42 | 2.60 |
 | DST against own players | never | 11% |
-| Plays outside the top projected tier | 1.4 | 0.7 |
+| Plays outside the top projected tier | 1.25 | 0.67 |
 | Projected points vs. best possible | 89% | 93% |
+
+Week 12 (ThatStunna, 217.65; Stroud + Collins with a Zay Flowers bring-back, Taylor, Hampton and Stevenson, Jets DST) fits the
+pattern: QB + 1 teammate, a bring-back, 3 RBs, and no projected-tier deep plays but a 6.6%-owned Stevenson for 45.
 
 `milly_bt.py` then built 5 lineups per week from pre-game data and compared them with the real winning score
 (`results_milli_*.jsonl`). Forcing the winners' patterns (bring-back on every lineup, leverage, picking by estimated
