@@ -42,7 +42,7 @@ nba_min = lambda s: float(s.get('min') or 0) or float(s.get('sp') or 0)/60
 def load_nfl():
     """Returns {week: {pid: dict(pos, team, opp, name, proj, act)}} for weeks with actuals."""
     out = {}
-    for w in range(1, 12):
+    for w in range(1, 13):
         P = {r['player_id']: r for r in json.load(open(f'{BT}/nfl_proj_w{w}.json')) if r.get('stats') and r.get('player')}
         A = {r['player_id']: r for r in json.load(open(f'{BT}/nfl_stats_w{w}.json')) if r.get('stats')}
         wk = {}

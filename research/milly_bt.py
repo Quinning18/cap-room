@@ -11,8 +11,8 @@ B.SPORT = "nfl"
 _argv = sys.argv; sys.argv = [_argv[0], "nfl"]      # tourney_bt reads its sport from argv at import
 from tourney_bt import q_beaten, lu_scores
 sys.argv = _argv; B.SPORT = "nfl"
-WIN = {"2026-09-20": 232.38, "2026-09-27": 239.8, "2026-10-04": 234.2, "2026-10-11": 250.06, "2026-10-18": 210.5,
-       "2026-10-25": 225.42, "2026-11-01": 259.08, "2026-11-08": 221.38, "2026-11-15": 270.26, "2026-11-22": 219.3}
+# real winning score per Sunday, from research/milly_winners.json (updated weekly)
+WIN = {w["date"]: w["score"] for w in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "milly_winners.json")))}
 N = 150000
 rng = np.random.default_rng(21); B.rng = np.random.default_rng(22)
 
