@@ -1,12 +1,12 @@
-> **Data note (2026-12-05):** NBA 12-03 graded, but NBA 12-04 (156304) is still pending because its last tip was at 02:30 UTC, so it can't be graded before 07:30; it should grade next run. Recorded the NBA 12-05 slate (2 games, 38 lines) and the NFL Sunday main slate (11 games, 189 lines). The app loaded Sleeper lines tonight (227 player-games across all sports), so the lines-feed timeout from the last two nights didn't happen this time. It's intermittent, and the open question from 12-04 still stands. Smoke test passed.
+> **Data note (2026-12-06):** NBA 12-04 graded (both projections ran high on error that night: Sleeper off by 8.90 points per player, app 8.82). Recorded the NBA 12-06 slate (4 games, 81 lines). The NFL Sunday slate (157298) is still pending and should grade on the 12-07 run. The new NFL weather adjustment (b236eba) is live, and the smoke test passed with it: NFL loaded 303 projected players with no page errors. nightly.py grades the app as Sleeper blended with lines and doesn't apply the weather adjustment, so these grades don't measure it yet. Lines loaded fine tonight (276).
 
-# Nightly check - 2026-12-05 06:40 UTC
+# Nightly check - 2026-12-06 06:40 UTC
 
 ## NBA (last 30 graded slates)
-- Projection error (avg points off per player): Sleeper 7.70, app 7.68
+- Projection error (avg points off per player): Sleeper 7.73, app 7.72
 - Cash lineup beat the simulated field median: 21/30
 - Tournament set reached the top 1%: 6/30, won 4/30
-- Most recent: 2026-12-03 - Sleeper MAE 7.67, app MAE 7.611, cash yes, top 1% no
+- Most recent: 2026-12-04 - Sleeper MAE 8.9, app MAE 8.816, cash yes, top 1% no
 
 ## NFL (last 6 graded slates)
 - Projection error (avg points off per player): Sleeper 5.62, app 5.61
