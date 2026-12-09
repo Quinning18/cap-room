@@ -1,6 +1,6 @@
-> **Data note (2026-12-08):** The 12-07 nightly run didn't happen. Its scheduled firing was only delivered alongside tonight's, so tonight's single run covered both. Tonight it graded the backlog: NBA 12-05, NFL 12-06 and NBA 12-06. Any NBA slate for 12-07 (Monday) was never recorded, because it had already started by the time this run could record it, so that night has no grade. Tonight's NBA slate (157921) is small: 2 games, 32 lines. The NFL 12-06 grade is the first since the weather adjustment went live, but nightly.py doesn't model weather, so it doesn't measure that change. Smoke test passed and lines loaded (74).
+> **Data note (2026-12-09):** Nothing was graded or recorded tonight. The NBA 12-08 slate (157921) had its last tip at 02:30 UTC, so it can't be graded before 07:30 and should grade next run. DraftKings has no NBA main Classic slate on Wednesday 12-09; the next one is Thursday 12-11 (8 games). The smoke test passed, but the app's NBA view (showing that 12-11 slate) is missing projections for Cade Cunningham and Jaylen Brown. That's 2 missing, the most the test allows before failing. It's likely only that Sleeper hasn't posted projections two days out, but if it persists on game day it's a real gap. Lines loaded (132).
 
-# Nightly check - 2026-12-08 06:41 UTC
+# Nightly check - 2026-12-09 06:41 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.70, app 7.67
