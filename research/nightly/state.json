@@ -48,5 +48,40 @@
   "157921": "2026-12-08",
   "158092": "2026-12-10"
  },
- "pending": {}
+ "pending": {
+  "157848": {
+   "end": "2026-12-13T21:25:00.0000000Z",
+   "games": [
+    "TB @ BAL",
+    "NO @ CAR",
+    "ATL @ CLE",
+    "TEN @ DET",
+    "CHI @ MIA",
+    "DEN @ NYJ",
+    "IND @ PHI",
+    "HOU @ WAS",
+    "LAC @ LV",
+    "KC @ CIN",
+    "NYG @ SEA",
+    "LAR @ SF"
+   ],
+   "recorded": "2026-12-12T06:40:36+00:00",
+   "sport": "nfl",
+   "start": "2026-12-13T18:00:00.0000000Z"
+  },
+  "158217": {
+   "end": "2026-12-13T02:30:00.0000000Z",
+   "games": [
+    "GSW @ CLE",
+    "CHA @ WAS",
+    "NYK @ MIA",
+    "DEN @ UTA",
+    "ORL @ PHI",
+    "MIN @ PHX"
+   ],
+   "recorded": "2026-12-12T06:40:36+00:00",
+   "sport": "nba",
+   "start": "2026-12-13T00:00:00.0000000Z"
+  }
+ }
 }

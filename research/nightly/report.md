@@ -1,6 +1,6 @@
-> **Data note (2026-12-11):** NBA 12-10 graded. DraftKings currently has no NBA Classic slates open at all, so nothing was recorded and the smoke test skipped NBA. That's likely a scheduling gap, such as the NBA Cup knockout break, rather than a data failure; worth checking if it lasts past the weekend. The NFL Sunday slate (12-13) will be recorded on the next run. Smoke test passed for NFL and lines loaded (212).
+> **Data note (2026-12-12):** No slate was due for grading tonight; there were no NBA games on 12-11. NBA slates are back on DraftKings, so last night's gap was only the schedule break. Recorded the NBA 12-12 slate (6 games, 108 lines) and the NFL Sunday main slate for 12-13 (12 games, 201 lines). Smoke test passed for both sports and lines loaded (309).
 
-# Nightly check - 2026-12-11 06:41 UTC
+# Nightly check - 2026-12-12 06:40 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.57, app 7.53
