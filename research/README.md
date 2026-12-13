@@ -77,13 +77,16 @@ leverage (Pat Bryant 34.5, Justin Jefferson 43.9 at 11%) carried it. `nightly.py
 chance of 1st) did worse than the Tournament engine (-16 +/- 7 points for the best of 5, weeks 2-11).
 
 Spreading the five lineups across different QBs: the first run (weeks 2-11, `results_milli_spread.jsonl`) showed
-+2 +/- 5 and the only top-0.1% lineup (week 7, 215.0). The December 6 rerun through week 12
-(`results_milli_spread_w12.jsonl`) showed -3.2 +/- 2.3 and no top-0.1% lineup. The two runs agree exactly through
-week 5 and then drift, because the backtest solver stops at a 5-second time limit and a few solves land on slightly
-different lineups depending on machine load. Conclusion: different QBs vs. the plain Tournament top 5 is within
-noise either way (a bigger candidate pool, T+M, was +1.5 +/- 1.5). THE Milly keeps five different QB stacks because
-they spread risk across games at no measurable cost. Week 12: every version's best lineup scored 159.0, 58.6 short
-of the 217.65 winner (the best of 400 simulated field lineups was 205.6).
++2 +/- 5 and the December 6 rerun (`results_milli_spread_w12.jsonl`) -3.2 +/- 2.3. Those runs drifted apart from
+week 6 on because the backtest solver stopped at a 5-second time limit, so results depended on machine load.
+
+December 13 rerun, weeks 2-13 (`results_milli_spread_w13.jsonl`): the solver limit is now 60 seconds, and two
+copies run at the same time produced identical results, so this run is repeatable. Best of 5 lineups averaged 165.7
+for the Tournament top 5. Different QBs: -0.6 +/- 3.2 (better in 2 weeks, worse in 2, the same in 8); different
+games: the same; bigger pool: -1.7 +/- 1.7. Every version reached the top 0.1% once (week 8, 225.8 vs. a 259.1
+winner), and none reached a winning score. Week 13: 147.4 for every version vs. jslade731's 213.3 (best of 400
+simulated field lineups: 202.3). Conclusion unchanged: THE Milly keeps five different QB stacks, which spreads risk
+across games at no measurable cost.
 No backtest lineup reached a real winning score.
 
 ## Weather (December 6)
