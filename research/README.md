@@ -41,7 +41,7 @@ slate are judged against the same 400-lineup evaluation field on actual results,
 Only the larger candidate search beat the old engine in both sports by more than one standard error.
 Absolute returns are against a simulated field and run high; compare variants, not dollar amounts.
 
-## DraftKings NFL Millionaire Maker winners (updated weekly; through week 12)
+## DraftKings NFL Millionaire Maker winners (updated weekly; through week 13)
 
 Winning lineups are in `milly_winners.json` (source: DraftKings Network's weekly "Millionaire Winning Lineup" recaps;
 only the players, score and link are stored). `milly_analysis.py` matches them to each week's DraftKings salaries and
@@ -56,17 +56,21 @@ DraftKings slate ID on file, so its traits are not compared.
 one legal lineup whose points add up to the published winning score (`--add N` saves it). Tested on past weeks it
 reproduced weeks 4, 5, 6, 9 and 12 exactly; ties (week 10) and weeks without a recorded slate ID need a hand entry.
 
-| Trait (weeks 2-12, 12 lineups incl. the week 10 tie) | Winners | Typical lineup |
+| Trait (weeks 2-13, 13 lineups incl. the week 10 tie) | Winners | Typical lineup |
 |---|---|---|
-| QB teammates in lineup | 1.50 (11 of 12 stacked) | 0.84 |
-| Bring-back from QB's opponent | 0.83 (9 of 12) | 0.31 |
-| Most players from one game | 3.42 | 2.60 |
-| DST against own players | never | 11% |
-| Plays outside the top projected tier | 1.25 | 0.67 |
+| QB teammates in lineup | 1.46 (12 of 13 stacked) | 0.84 |
+| Bring-back from QB's opponent | 0.77 (9 of 13) | 0.32 |
+| Most players from one game | 3.31 | 2.63 |
+| DST against own players | 1 of 13 (week 13) | 11% |
+| Plays outside the top projected tier | 1.31 | 0.73 |
 | Projected points vs. best possible | 89% | 93% |
 
 Week 12 (ThatStunna, 217.65; Stroud + Collins with a Zay Flowers bring-back, Taylor, Hampton and Stevenson, Jets DST) fits the
 pattern: QB + 1 teammate, a bring-back, 3 RBs, and no projected-tier deep plays but a 6.6%-owned Stevenson for 45.
+
+Week 13 (jslade731, 213.3) broke the usual shape: Cam Ward + Carnell Tate (3.4% and 4.0% owned) were the only two
+players from one game, with no bring-back, and the Saints DST faced the lineup's own Tucker Kraft. Low-owned
+leverage (Pat Bryant 34.5, Justin Jefferson 43.9 at 11%) carried it. `nightly.py` now runs the weekly update itself.
 
 `milly_bt.py` builds 5 lineups per week from pre-game data and compares them with the real winning score
 (`results_milli_*.jsonl`). Forcing the winners' patterns (bring-back on every lineup, leverage, picking by estimated

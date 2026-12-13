@@ -78,23 +78,46 @@ def propose(r):
         print("    named:", ", ".join(f"{p['name']} ({p['pos']}, {p['act']:.1f})" for p in named))
     return out
 
-def main():
+def save(p):
+    W = json.load(open(WINNERS)); W.append(p); W.sort(key=lambda w: w["week"])
+    with open(WINNERS, "w") as f:
+        f.write("[\n" + ",\n".join(" " + json.dumps(w, ensure_ascii=False) for w in W) + "\n]\n")
+
+def new_recaps():
     have = {w["week"] for w in json.load(open(WINNERS))}
-    # the recap index is cached; refresh it each run so new weeks appear
     idx = os.path.join(M.CACHE, "recap_index.json")
-    if os.path.exists(idx): os.remove(idx)
-    new = sorted([r for r in recaps() if r["week"] not in have], key=lambda r: r["week"])
+    if os.path.exists(idx): os.remove(idx)      # refresh so new weeks appear
+    return sorted([r for r in recaps() if r["week"] not in have], key=lambda r: r["week"])
+
+def auto():
+    """Used by nightly.py: add each new week whose recap matches exactly one legal lineup, keep it only if
+    milly_analysis.py verifies it, and return report lines."""
+    import subprocess
+    notes = []
+    for r in new_recaps():
+        p = propose(r)
+        if not (p["players"] and p["winner"] and p["score"]):
+            notes.append(f"Week {r['week']} recap found but no single matching lineup: add it by hand ({r['link']})"); continue
+        before = open(WINNERS).read(); save(p)
+        ok = subprocess.run([sys.executable, os.path.join(HERE, "milly_analysis.py")], capture_output=True, text=True)
+        if ok.returncode != 0 or "PROBLEM" in ok.stdout:
+            open(WINNERS, "w").write(before)
+            notes.append(f"Week {r['week']} lineup did not verify against the published score; not added ({r['link']})"); continue
+        notes.append(f"ADDED week {r['week']} winner {p['winner']} ({p['score']}): {', '.join(p['players'])}. "
+                     "Commit research/milly_winners.json, research/milly_features.json and docs/milly.json.")
+    return notes
+
+def main():
+    new = new_recaps()
     if not new:
-        print("no new Millionaire recaps (latest on file: week %d)" % max(have)); return 0
+        print("no new Millionaire recaps (latest on file: week %d)" % max(w["week"] for w in json.load(open(WINNERS)))); return 0
     proposals = [propose(r) for r in new]
     if "--add" in sys.argv:
         wk = int(sys.argv[sys.argv.index("--add") + 1])
         p = next((x for x in proposals if x["week"] == wk), None)
         if not p or not p["players"] or not p["winner"] or not p["score"]:
             print(f"week {wk}: no complete proposal to add; edit research/milly_winners.json by hand"); return 1
-        W = json.load(open(WINNERS)); W.append(p); W.sort(key=lambda w: w["week"])
-        with open(WINNERS, "w") as f:
-            f.write("[\n" + ",\n".join(" " + json.dumps(w, ensure_ascii=False) for w in W) + "\n]\n")
+        save(p)
         print(f"added week {wk}; now run: python3 research/milly_analysis.py")
     return 0
 

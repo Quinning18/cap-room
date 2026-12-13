@@ -284,15 +284,15 @@ td.slot.cpt { color: var(--gold); }
         <div class="millinote" id="millinote" hidden>THE Milly builds for DraftKings' NFL Millionaire Maker, which runs on the NFL Sunday main slate (Classic).
           <button type="button" id="millisw">Switch to NFL Classic</button></div>
         <details class="millifacts" open>
-          <summary id="millysum">What won the 2026 Millionaire Makers (weeks 1-12)</summary>
+          <summary id="millysum">What won the 2026 Millionaire Makers (weeks 1-13)</summary>
           <ul>
-            <li id="millystack"><b>Stacked QBs:</b> 11 of 12 winners paired their QB with teammates (1.5 on average, vs 0.8 in a typical lineup).</li>
-            <li id="millybring"><b>Bring-backs:</b> 9 of 12 added a player from the QB's opponent, and winners used 3-5 players from one game (3.4 on average, vs 2.6).</li>
-            <li id="millydeep"><b>Leverage:</b> winners carried 1-2 players projected outside the top tier (1.2 on average, vs 0.7); low-owned QBs (Maye 4.3%, Love 2.8%, Burrow 8.5%) won often.</li>
-            <li id="millydst"><b>No defense against your own players</b> in any winner; 3 RBs or 2 TEs showed up often. Winning scores: 210-274.</li>
+            <li id="millystack"><b>Stacked QBs:</b> 12 of 13 winners paired their QB with teammates (1.46 on average, vs 0.84 in a typical lineup).</li>
+            <li id="millybring"><b>Bring-backs:</b> 9 of 13 added a player from the QB's opponent, and winners used 3-5 players from one game (3.3 on average, vs 2.6).</li>
+            <li id="millydeep"><b>Leverage:</b> winners carried 1-2 players projected outside the top tier (1.3 on average, vs 0.7); low-owned QBs (Love 2.8%, Ward 3.4%, Maye 4.3%, Burrow 8.5%) won often.</li>
+            <li id="millydst"><b>Defense against your own players:</b> only 1 of 13 winners did it; 3 RBs or 2 TEs showed up often. Winning scores: 210-274.</li>
             <li><b>What the test showed:</b> forcing these patterns onto every lineup did worse than the Tournament engine, which already stacks with bring-backs.
               Spreading five entries across different QB stacks helped, so THE Milly does that.</li>
-            <li id="millylatest"><b>Latest winner:</b> week 12, ThatStunna, 217.65 points.</li>
+            <li id="millylatest"><b>Latest winner:</b> week 13, jslade731, 213.30 points.</li>
           </ul>
         </details>
         <div class="settings-grid"><label for="millientries">Contest entries <input type="number" id="millientries" min="1000" step="1000" value="150000"></label>
@@ -561,8 +561,9 @@ async function loadMillyFacts() {
     set("millysum", `What won the 2026 Millionaire Makers (weeks ${esc(m.weeks)})`);
     set("millystack", `<b>Stacked QBs:</b> ${m.stacked} of ${n} winners paired their QB with teammates (${m.stack_avg} on average, vs ${m.stack_field} in a typical lineup).`);
     set("millybring", `<b>Bring-backs:</b> ${m.bringback} of ${n} added a player from the QB's opponent, and winners used 3-5 players from one game (${m.max_game} on average, vs ${m.max_game_field}).`);
-    set("millydeep", `<b>Leverage:</b> winners carried 1-2 players projected outside the top tier (${m.deep} on average, vs ${m.deep_field}); low-owned QBs (Maye 4.3%, Love 2.8%, Burrow 8.5%) won often.`);
-    set("millydst", `<b>No defense against your own players</b> in ${m.dst_vs_own ? `all but ${m.dst_vs_own}` : "any"} winner${m.dst_vs_own ? "s" : ""}; 3 RBs or 2 TEs showed up often. Winning scores: ${Math.floor(m.score_min)}-${Math.round(m.score_max)}.`);
+    set("millydeep", `<b>Leverage:</b> winners carried 1-2 players projected outside the top tier (${m.deep} on average, vs ${m.deep_field}); low-owned QBs (Love 2.8%, Ward 3.4%, Maye 4.3%, Burrow 8.5%) won often.`);
+    set("millydst", (m.dst_vs_own ? `<b>Defense against your own players:</b> only ${m.dst_vs_own} of ${n} winners did it` : `<b>No defense against your own players</b> in any winner`) +
+      `; 3 RBs or 2 TEs showed up often. Winning scores: ${Math.floor(m.score_min)}-${Math.round(m.score_max)}.`);
     const L = m.latest;
     if (L) set("millylatest", `<b>Latest winner:</b> week ${+L.week}, ${esc(L.winner)}, ${(+L.score).toFixed(2)} points` +
       (/^https:\/\/dknetwork\.draftkings\.com\//.test(L.source || "") ? ` (<a href="${esc(L.source)}" target="_blank" rel="noopener">recap</a>).` : "."));

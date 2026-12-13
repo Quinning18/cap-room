@@ -1,6 +1,47 @@
 """Shared backtest data: Sleeper projections/actuals and DraftKings scoring for NFL and NBA."""
-import json, math, collections, statistics as st
-BT = '/tmp/claude-0/-home-user/5a5edca1-a3c7-5afc-b509-15c6f255902f/scratchpad/bt'
+import json, math, os, time, collections, statistics as st, urllib.request
+HERE = os.path.dirname(os.path.abspath(__file__))
+BT = os.environ.get('CAPROOM_BT') or os.path.join(HERE, '.cache', 'bt')   # git-ignored; filled by ensure_nfl()
+_POS = ''.join(f'&position[]={p}' for p in ('QB', 'RB', 'WR', 'TE', 'DEF'))
+
+def _get(path, url, shared=None):
+    if os.path.exists(path): return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    shared = shared and os.path.join(HERE, '.cache', shared)    # same file already downloaded by milly_analysis.py
+    if shared and os.path.exists(shared):
+        open(path, 'wb').write(open(shared, 'rb').read()); return
+    for k in range(4):
+        try:
+            data = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'cap-room-research/1.0 (+https://github.com/Quinning18/cap-room)'}), timeout=90).read(); break
+        except Exception:
+            time.sleep(2 ** k); data = None
+    if data is None: raise RuntimeError(f'could not download {url}')
+    open(path, 'wb').write(data)
+
+def nfl_last_week():
+    """Latest NFL week with a Millionaire winner on file (its games are final)."""
+    return max(w['week'] for w in json.load(open(os.path.join(HERE, 'milly_winners.json'))))
+
+def ensure_nfl():
+    """Download any missing NFL backtest data: Sleeper projections/stats for weeks 1..last, and the DraftKings
+    players for each week's main slate (from milly_winners.json), recorded in mains.json."""
+    last = nfl_last_week()
+    for w in range(1, last + 1):
+        for kind in ('projections', 'stats'):
+            _get(f"{BT}/nfl_{'proj' if kind == 'projections' else 'stats'}_w{w}.json",
+                 f'https://api.sleeper.com/{kind}/nfl/2026/{w}?season_type=regular{_POS}',
+                 f"nfl_{'proj' if kind == 'projections' else 'stats'}_2026_{w}.json")
+    mp = f'{BT}/mains.json'
+    mains = json.load(open(mp)) if os.path.exists(mp) else []
+    have = {m[1] for m in mains}
+    for wn in json.load(open(os.path.join(HERE, 'milly_winners.json'))):
+        if not wn.get('gid'): continue
+        _get(f"{BT}/dg/{wn['gid']}.json", f"https://api.draftkings.com/draftgroups/v1/draftgroups/{wn['gid']}/draftables",
+             f"dg_{wn['gid']}.json")
+        if wn['gid'] not in have:
+            dg = json.load(open(f"{BT}/dg/{wn['gid']}.json"))['draftables']
+            mains.append([wn['date'], wn['gid'], 1, len({x['competition']['name'] for x in dg})]); have.add(wn['gid'])
+    json.dump(sorted(mains), open(mp, 'w'))
 
 def erfc_p(mean, thr, sd):
     return 0 if mean <= 0 else 0.5 * math.erfc((thr - mean) / sd / math.sqrt(2))
@@ -42,7 +83,8 @@ nba_min = lambda s: float(s.get('min') or 0) or float(s.get('sp') or 0)/60
 def load_nfl():
     """Returns {week: {pid: dict(pos, team, opp, name, proj, act)}} for weeks with actuals."""
     out = {}
-    for w in range(1, 13):
+    ensure_nfl()
+    for w in range(1, nfl_last_week() + 1):
         P = {r['player_id']: r for r in json.load(open(f'{BT}/nfl_proj_w{w}.json')) if r.get('stats') and r.get('player')}
         A = {r['player_id']: r for r in json.load(open(f'{BT}/nfl_stats_w{w}.json')) if r.get('stats')}
         wk = {}

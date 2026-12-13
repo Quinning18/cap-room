@@ -5,7 +5,7 @@ Cash = beat the field median. GPP = reach the field's 99th percentile / beat the
 """
 import sys, os, json, math, re, unicodedata, collections, statistics as st, random
 import numpy as np, highspy
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from data import load_nfl, load_nba, BT
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from data import load_nfl, load_nba, BT, ensure_nfl
 # Usage: python backtest.py <unused> nfl|nba. When imported (research/nightly.py), set backtest.SPORT first.
 SPORT = sys.argv[2] if __name__ == "__main__" else "nba"
 rng = np.random.default_rng(7)
@@ -25,6 +25,7 @@ def et_date(iso):
     return t.strftime('%Y-%m-%d')
 
 def build_slates():
+    if SPORT == 'nfl': ensure_nfl()
     mains = json.load(open(f'{BT}/mains.json'))
     slates = []
     if SPORT == 'nfl':
@@ -34,7 +35,7 @@ def build_slates():
             for p in nfl[w].values():
                 if p['act'] is not None: hist[p['pid']].append((w, p['act']))
         for d, gid, gt, n in mains:
-            if gt != 1 or not ('2026-09-20' <= d <= '2026-11-30') or gid == 155590: continue
+            if gt != 1 or not ('2026-09-20' <= d) or gid == 155590: continue
             dg = json.load(open(f'{BT}/dg/{gid}.json'))['draftables']
             games = {tuple(sorted(re.split(r' @ | vs ', x['competition']['name']))) for x in dg}
             # pick the week whose matchups are this slate's games
@@ -93,7 +94,7 @@ class Model:
             self.E = [(i, s) for i, p in enumerate(players) for s in p['elig']]
         else:
             self.E = [(i, p['pos']) for i, p in enumerate(players)]
-        h = self.h = highspy.Highs(); h.silent(); h.setOptionValue('mip_rel_gap', 1e-3); h.setOptionValue('time_limit', 5.0)
+        h = self.h = highspy.Highs(); h.silent(); h.setOptionValue('mip_rel_gap', 1e-3); h.setOptionValue('time_limit', 60.0)
         n = len(self.E); inf = highspy.kHighsInf
         h.addVars(n, np.zeros(n), np.ones(n)); h.changeColsIntegrality(n, np.arange(n, dtype=np.int32), np.ones(n, dtype=np.uint8))
         h.changeObjectiveSense(highspy.ObjSense.kMaximize)

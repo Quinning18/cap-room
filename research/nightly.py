@@ -259,8 +259,9 @@ def tune(tuning, history, now):
     if changes: tuning["updated"] = now.strftime("%Y-%m-%d")
     return changes
 
-def report(history, changes, now):
+def report(history, changes, now, milly=()):
     lines = [f"# Nightly check - {now.strftime('%Y-%m-%d %H:%M')} UTC", ""]
+    if milly: lines += ["## Millionaire Maker", *(f"- {m}" for m in milly), ""]
     for sport in ("nba", "nfl"):
         rows = [r for r in history if r["sport"] == sport]
         if not rows: lines.append(f"## {sport.upper()}\nNo graded slates yet.\n"); continue
@@ -316,7 +317,15 @@ def main():
         with open(os.path.join(OUT, "changes.md"), "a") as f:
             for c in changes: f.write(f"- {now.strftime('%Y-%m-%d')}: {c}\n")
     jsave(os.path.join(OUT, "state.json"), state); jsave(hist_path, history)
-    report(history, changes, now)
+    milly = []
+    if "--no-milly" not in sys.argv:
+        try:    # weekly Millionaire Maker winner (research/milly_update.py); verified before it is kept
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import milly_update
+            milly = milly_update.auto()
+        except Exception as e:
+            milly = [f"Millionaire check failed: {e}"]
+    report(history, changes, now, milly)
 
 if __name__ == "__main__":
     main()
