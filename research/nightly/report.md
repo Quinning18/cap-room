@@ -1,12 +1,15 @@
-> **Data note (2026-12-14):** Graded NBA 12-12 and NFL 12-13. The NFL tournament set reached the top 1% for the first time in 8 graded NFL slates. NBA 12-13 (158234) had its last tip at 02:00 UTC, so it can't be graded before 07:00 and should grade next run. Recorded the NBA 12-14 slate (8 games, 125 lines). There's no Millionaire Maker section tonight: nightly.py found no new winner recap (week 14's isn't posted yet). Smoke test passed. Kawhi Leonard is missing a projection, likely because he's inactive. Lines loaded (151).
+> **Data note (2026-12-15):** Graded NBA 12-13 and 12-14. nightly.py added the week 14 Millionaire Maker winner. I checked it against the DraftKings Network recap, and the winner (dseep22494), score (254.48) and all nine players match. Recorded the NBA 12-15 slate (2 games, 24 lines). Smoke test passed and lines loaded (91).
 
-# Nightly check - 2026-12-14 06:41 UTC
+# Nightly check - 2026-12-15 06:40 UTC
+
+## Millionaire Maker
+- ADDED week 14 winner dseep22494 (254.48): Spencer Rattler, Chris Olave, Chuba Hubbard, Tommy Tremble, Jameson Williams, Tony Pollard, Jonathan Taylor, Ladd McConkey, Seahawks. Commit research/milly_winners.json, research/milly_features.json and docs/milly.json.
 
 ## NBA (last 30 graded slates)
-- Projection error (avg points off per player): Sleeper 7.53, app 7.49
+- Projection error (avg points off per player): Sleeper 7.56, app 7.53
 - Cash lineup beat the simulated field median: 21/30
-- Tournament set reached the top 1%: 8/30, won 6/30
-- Most recent: 2026-12-12 - Sleeper MAE 7.615, app MAE 7.665, cash yes, top 1% no
+- Tournament set reached the top 1%: 8/30, won 5/30
+- Most recent: 2026-12-14 - Sleeper MAE 7.537, app MAE 7.595, cash no, top 1% no
 
 ## NFL (last 8 graded slates)
 - Projection error (avg points off per player): Sleeper 5.62, app 5.60
