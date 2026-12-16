@@ -1,9 +1,6 @@
-> **Data note (2026-12-15):** Graded NBA 12-13 and 12-14. nightly.py added the week 14 Millionaire Maker winner. I checked it against the DraftKings Network recap, and the winner (dseep22494), score (254.48) and all nine players match. Recorded the NBA 12-15 slate (2 games, 24 lines). Smoke test passed and lines loaded (91).
+> **Data note (2026-12-16):** Nothing was graded tonight. The NBA 12-15 slate (158260, 2 games) had its last tip at 04:00 UTC, so it can't be graded before 09:00 and should grade next run. Recorded the NBA 12-16 slate (12 games, 116 lines). That's thin for 12 games, but it was snapshotted about 17 hours before tip, before most props are posted. No new Millionaire Maker winner (week 15 hasn't been played). Smoke test passed and lines loaded (271).
 
-# Nightly check - 2026-12-15 06:40 UTC
-
-## Millionaire Maker
-- ADDED week 14 winner dseep22494 (254.48): Spencer Rattler, Chris Olave, Chuba Hubbard, Tommy Tremble, Jameson Williams, Tony Pollard, Jonathan Taylor, Ladd McConkey, Seahawks. Commit research/milly_winners.json, research/milly_features.json and docs/milly.json.
+# Nightly check - 2026-12-16 06:40 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.56, app 7.53
