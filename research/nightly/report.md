@@ -1,12 +1,12 @@
-> **Data note (2026-12-16):** Nothing was graded tonight. The NBA 12-15 slate (158260, 2 games) had its last tip at 04:00 UTC, so it can't be graded before 09:00 and should grade next run. Recorded the NBA 12-16 slate (12 games, 116 lines). That's thin for 12 games, but it was snapshotted about 17 hours before tip, before most props are posted. No new Millionaire Maker winner (week 15 hasn't been played). Smoke test passed and lines loaded (271).
+> **Data note (2026-12-17):** Graded NBA 12-15 and 12-16. Recorded the NBA 12-17 slate (3 games, 38 lines). No new Millionaire Maker winner. Smoke test passed. NFL is missing a projection for Bucky Irving, likely an injury designation; the test allows up to 2. Lines loaded (251).
 
-# Nightly check - 2026-12-16 06:40 UTC
+# Nightly check - 2026-12-17 06:40 UTC
 
 ## NBA (last 30 graded slates)
-- Projection error (avg points off per player): Sleeper 7.56, app 7.53
+- Projection error (avg points off per player): Sleeper 7.53, app 7.49
 - Cash lineup beat the simulated field median: 21/30
 - Tournament set reached the top 1%: 8/30, won 5/30
-- Most recent: 2026-12-14 - Sleeper MAE 7.537, app MAE 7.595, cash no, top 1% no
+- Most recent: 2026-12-16 - Sleeper MAE 7.334, app MAE 7.327, cash yes, top 1% no
 
 ## NFL (last 8 graded slates)
 - Projection error (avg points off per player): Sleeper 5.62, app 5.60
