@@ -1,6 +1,6 @@
-> **Data note (2026-12-17):** Graded NBA 12-15 and 12-16. Recorded the NBA 12-17 slate (3 games, 38 lines). No new Millionaire Maker winner. Smoke test passed. NFL is missing a projection for Bucky Irving, likely an injury designation; the test allows up to 2. Lines loaded (251).
+> **Data note (2026-12-18):** Nothing was graded tonight. The NBA 12-17 slate (158388) had its last tip at 02:00 UTC, so it can't be graded before 07:00 and should grade next run. Recorded the NBA 12-18 slate (12 games, 161 lines). Smoke test passed. Bucky Irving is still missing an NFL projection, the second night in a row, which suggests an injury; it's within the test's limit. Lines loaded (373).
 
-# Nightly check - 2026-12-17 06:40 UTC
+# Nightly check - 2026-12-18 06:41 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.53, app 7.49

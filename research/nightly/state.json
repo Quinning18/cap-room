@@ -65,6 +65,26 @@
    "recorded": "2026-12-17T06:40:50+00:00",
    "sport": "nba",
    "start": "2026-12-18T00:00:00.0000000Z"
+  },
+  "158396": {
+   "end": "2026-12-19T01:00:00.0000000Z",
+   "games": [
+    "UTA @ BOS",
+    "ORL @ BKN",
+    "OKC @ CHA",
+    "CLE @ DET",
+    "NYK @ WAS",
+    "LAC @ MIA",
+    "HOU @ MEM",
+    "PHX @ MIL",
+    "LAL @ MIN",
+    "SAC @ NOP",
+    "GSW @ TOR",
+    "CHI @ SAS"
+   ],
+   "recorded": "2026-12-18T06:41:00+00:00",
+   "sport": "nba",
+   "start": "2026-12-19T00:00:00.0000000Z"
   }
  }
 }
