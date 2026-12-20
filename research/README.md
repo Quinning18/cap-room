@@ -87,6 +87,11 @@ games: the same; bigger pool: -1.7 +/- 1.7. Every version reached the top 0.1% o
 winner), and none reached a winning score. Week 13: 147.4 for every version vs. jslade731's 213.3 (best of 400
 simulated field lineups: 202.3). Conclusion unchanged: THE Milly keeps five different QB stacks, which spreads risk
 across games at no measurable cost.
+December 20 rerun, weeks 2-14 (`results_milli_spread_w14.jsonl`; weeks 2-13 identical to the run above, so
+repeatable). Week 14 (dseep22494, 254.48): Tournament top 5 best 158.3, different QBs 114.9, different games 120.3,
+best of 400 simulated field lineups 214.6. Over 13 weeks vs. the Tournament top 5: different QBs -3.9 +/- 4.4 (better
+in 2 weeks, worse in 3), different games -3.5 +/- 4.1, bigger pool -1.6 +/- 1.6; still within noise, so THE Milly is
+unchanged, but if the different-QB rule keeps trailing it should go back to the plain Tournament top 5.
 No backtest lineup reached a real winning score.
 
 ## Weather (December 6)
