@@ -1,6 +1,6 @@
-> **Data note (2026-12-19):** Graded NBA 12-17 and 12-18. Recorded the NBA 12-19 slate (4 games, 43 lines) and the NFL Sunday main slate for 12-20 (11 games, 227 lines). No new Millionaire Maker winner. Smoke test passed with no missing stars, and lines loaded (271).
+> **Data note (2026-12-20):** Nothing was graded tonight. The NBA 12-19 slate (158408) had its last tip at 02:00 UTC, so it can't be graded before 07:00 and should grade next run along with today's NFL slate. Recorded the NBA 12-20 slate (6 games, 107 lines). Smoke test passed and lines loaded (308).
 
-# Nightly check - 2026-12-19 06:40 UTC
+# Nightly check - 2026-12-20 06:40 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.46, app 7.42
