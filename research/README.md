@@ -111,3 +111,15 @@ it. No main slate game had 15+ mph sustained wind through week 12, so wind uses 
 -1.2% per mph, counting 60% of gusts) until winter games can measure it. The app scales passing yards/TDs, receiving
 yards/TDs and (half as much) catches, raises the opposing DST by 75% of the passing drop, and trims kickers in rain or
 wind. Indoor and retractable-roof stadiums are never adjusted.
+
+## Hot and cold streaks vs. Sleeper projections (December 23, NFL weeks 1-15)
+
+`hit_rate.py` tested whether a player's recent record against his Sleeper projection predicts his next game
+(e.g. Jaylen Warren: under his projection in 6 straight games, weeks 10-15). The adjustment moved each projection
+by a share of the player's average miss over his last 3/5/8/all games, shrunk toward zero when he had few games,
+tuned on weeks 4-10 and checked on weeks 11-15 (3,010 player-games). No setting helped: the best was +0.004 points
+of error on the tuning weeks and +0.002 on the check weeks (zero to slightly worse). Players who missed their last
+3 projections by 25%+ scored 0.95x their next projection; players who beat their last 3 by 25%+ scored 0.96x;
+everyone else 0.99x. Both streak groups came in a little low, so a streak is not a signal in either direction, and
+neither gap is distinguishable from zero (95% ranges -14% to +7% and -16% to +11%). Sleeper already lowers
+projections after poor games (Warren: 18.2 in week 10 to 11.7 by week 14), so the app does not add a streak adjustment.
