@@ -1,9 +1,6 @@
-> **Data note (2026-12-22):** Graded NBA 12-21. nightly.py added the week 15 Millionaire Maker winner. I checked it against the DraftKings Network recap, and the winner (brennan4), score (219.2) and all nine players match. Recorded the NBA 12-22 slate (3 games, 41 lines). Smoke test passed and lines loaded (149).
+> **Data note (2026-12-23):** Nothing was graded tonight. The NBA 12-22 slate (158653) had its last tip at 03:30 UTC, so it can't be graded before 08:30 and should grade next run. Recorded the NBA 12-23 slate (11 games, 154 lines). Smoke test passed. Ja Morant is missing an NBA projection, likely because he's inactive; that's within the test's limit. Lines loaded (352).
 
-# Nightly check - 2026-12-22 06:40 UTC
-
-## Millionaire Maker
-- ADDED week 15 winner brennan4 (219.2): Bryce Young, Tetairoa McMillan, Tommy Tremble, Ja'Marr Chase, Sean Tucker, Chris Olave, Commanders, Blake Corum, Harrison Wallace III. Commit research/milly_winners.json, research/milly_features.json and docs/milly.json.
+# Nightly check - 2026-12-23 06:40 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.41, app 7.37
