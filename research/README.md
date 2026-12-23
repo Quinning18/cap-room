@@ -41,7 +41,7 @@ slate are judged against the same 400-lineup evaluation field on actual results,
 Only the larger candidate search beat the old engine in both sports by more than one standard error.
 Absolute returns are against a simulated field and run high; compare variants, not dollar amounts.
 
-## DraftKings NFL Millionaire Maker winners (updated weekly; through week 14)
+## DraftKings NFL Millionaire Maker winners (updated weekly; through week 15)
 
 Winning lineups are in `milly_winners.json` (source: DraftKings Network's weekly "Millionaire Winning Lineup" recaps;
 only the players, score and link are stored). `milly_analysis.py` matches them to each week's DraftKings salaries and
@@ -56,13 +56,13 @@ DraftKings slate ID on file, so its traits are not compared.
 one legal lineup whose points add up to the published winning score (`--add N` saves it). Tested on past weeks it
 reproduced weeks 4, 5, 6, 9 and 12 exactly; ties (week 10) and weeks without a recorded slate ID need a hand entry.
 
-| Trait (weeks 2-14, 14 lineups incl. the week 10 tie) | Winners | Typical lineup |
+| Trait (weeks 2-15, 15 lineups incl. the week 10 tie) | Winners | Typical lineup |
 |---|---|---|
-| QB teammates in lineup | 1.43 (13 of 14 stacked) | 0.86 |
-| Bring-back from QB's opponent | 0.86 (10 of 14) | 0.32 |
-| Most players from one game | 3.36 | 2.65 |
-| DST against own players | 1 of 14 (week 13) | 11% |
-| Plays outside the top projected tier | 1.36 | 0.78 |
+| QB teammates in lineup | 1.47 (14 of 15 stacked) | 0.88 |
+| Bring-back from QB's opponent | 0.87 (11 of 15) | 0.32 |
+| Most players from one game | 3.40 | 2.66 |
+| DST against own players | 1 of 15 (week 13) | 11% |
+| Plays outside the top projected tier | 1.27 | 0.76 |
 | Projected points vs. best possible | 89% | 93% |
 
 Week 12 (ThatStunna, 217.65; Stroud + Collins with a Zay Flowers bring-back, Taylor, Hampton and Stevenson, Jets DST) fits the
