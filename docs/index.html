@@ -140,6 +140,9 @@ tr.locked td { background: color-mix(in srgb, var(--gold) 9%, transparent); }
 tr.excluded td:not(.lockcell) { opacity: .45; text-decoration: line-through; }
 .chip.out { border-color: var(--warn); }
 .chip.out b { color: var(--warn); }
+.streak { margin-left: 4px; font-size: .9em; cursor: help; }
+.streakbar { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: 8px; font-size: .86rem; }
+.streakbar label { font-weight: 600; white-space: nowrap; }
 .build.mine { border-style: dashed; }
 .build.best { border-color: var(--turf); box-shadow: inset 0 0 0 1px var(--turf); }
 .stylebar { display: grid; gap: 6px; }
@@ -242,6 +245,8 @@ td.slot.cpt { color: var(--gold); }
         <div class="locks-head"><span id="lockcount">No locked players.</span><button type="button" id="clearlocks" hidden>Clear all</button></div>
         <div class="chips" id="chips"></div>
         <div class="lock-warn" id="lockwarn" hidden></div>
+        <div class="streakbar"><label for="nocold"><input type="checkbox" id="nocold"> Leave out 🧊 cold players</label>
+          <span class="muted" id="streaknote">🧊 cold / 🔥 hot = missed / beat their projection by 10%+ in each of their last 3 games.</span></div>
       </div>
       <div class="stylebar">
         <div class="mode" id="style" role="group" aria-label="Contest style">
@@ -333,6 +338,9 @@ const URLS = {
   projNFL: (season, week) => `https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular` +
     ["QB", "RB", "WR", "TE", "K", "DEF"].map(p => `&position[]=${p}`).join(""),
   projNBA: (season, week) => `https://api.sleeper.com/projections/nba/${season}/${week}?season_type=regular`,
+  statsNFL: (season, week) => `https://api.sleeper.com/stats/nfl/${season}/${week}?season_type=regular` +
+    ["QB", "RB", "WR", "TE", "K", "DEF"].map(p => `&position[]=${p}`).join(""),
+  statsNBA: (season, week) => `https://api.sleeper.com/stats/nba/${season}/${week}?season_type=regular`,
 };
 
 /* Each sport: DraftKings contest types, roster rules, position tabs and the "Top X Lineup" anchors. */
@@ -369,7 +377,7 @@ const store = {
 };
 
 const state = { sport: store.get("sport", "nfl"), mode: store.get("mode", "classic"), slates: [], slate: null, cap: 50000,
-  players: [], week: null, season: null, pos: "ALL", projCache: {}, lastBuild: null, locks: new Map(), excl: new Set(), style: store.get("style", "cash"), planType: store.get("planType", "se") };
+  players: [], week: null, season: null, pos: "ALL", projCache: {}, lastBuild: null, locks: new Map(), excl: new Set(), noCold: store.get("nocold", false), streaks: null, style: store.get("style", "cash"), planType: store.get("planType", "se") };
 if (!SPORTS[state.sport]) state.sport = "nfl";
 const SP = () => SPORTS[state.sport];
 const M = () => SP().modes[state.mode];
@@ -755,6 +763,8 @@ async function attachProjections(players, games, source) {
     p.proj = Math.round(pts * 100) / 100;
   }
   state.players = players;
+  state.streaks = null;
+  state.streakPromise = loadStreaks(players).catch(() => { /* no history: no icons */ }).then(() => { if (state.players === players) renderAll(); });
   loadLocks();
   const clock = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   const changed = newest ? new Date(newest).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
@@ -765,6 +775,83 @@ async function attachProjections(players, games, source) {
     `<span><b>${players.filter(p => p.proj > 0).length}</b> projected players</span><span>Salaries: ${esc(source)}</span><span>Loaded ${clock(Date.now())}</span>` +
     (changed ? `<span>Sleeper last updated projections <b>${changed}</b>${stale ? " - press Refresh close to lock to catch late injury news" : ""}</span>` : ""));
 }
+
+/* ---------- Hot and cold streaks ----------
+   Each player's last 3 games played, Sleeper's projection vs. what he actually scored (DraftKings points).
+   Cold: scored under 90% of his projection in all 3. Hot: over 110% in all 3. Shown on the board only:
+   research/hit_rate.py found streaks do not predict the next game (Sleeper already reacts), so projections are
+   not changed. The "Leave out cold players" switch removes cold players from every build unless locked. */
+const STREAK_GAMES = 3, STREAK_MARGIN = 0.10, STREAK_MIN_PROJ = 3;
+function dkActualNFL(s, pos) {
+  const g = k => +s[k] || 0;
+  if (pos === "DST") {
+    const pa = g("pts_allow"), tier = PTS_ALLOWED.find(([lo, hi]) => pa >= lo && pa <= hi) || PTS_ALLOWED[PTS_ALLOWED.length - 1];
+    return g("sack") + 2 * g("int") + 2 * g("fum_rec") + 2 * g("safe") + 2 * g("blk_kick") +
+      6 * (g("def_td") + g("def_st_td") + g("st_td") + g("def_kr_td") + g("def_pr_td")) + tier[2];
+  }
+  if (pos === "K") return dkPointsNFL(s, "K");
+  const py = g("pass_yd"), ry = g("rush_yd"), rcy = g("rec_yd");
+  return 0.04 * py + 4 * g("pass_td") - g("pass_int") + 0.1 * ry + 6 * g("rush_td") + g("rec") + 0.1 * rcy + 6 * g("rec_td") +
+    2 * (g("pass_2pt") + g("rush_2pt") + g("rec_2pt")) - g("fum_lost") + 6 * (g("kr_td") + g("pr_td") + g("fum_rec_td")) +
+    3 * (py >= 300) + 3 * (ry >= 100) + 3 * (rcy >= 100);
+}
+function dkActualNBA(s) {
+  const g = k => +s[k] || 0, cats = ["pts", "reb", "ast", "stl", "blk"].filter(k => g(k) >= 10).length;
+  return g("pts") + 0.5 * g("tpm") + 1.25 * g("reb") + 1.5 * g("ast") + 2 * g("stl") + 2 * g("blk") - 0.5 * g("to") +
+    1.5 * (cats >= 2) + 3 * (cats >= 3);
+}
+async function loadStreaks(players) {
+  const games = new Map();   // sleeper player id -> [{when, proj, act}]
+  const nba = isNBA(), season = state.season, week = state.week;
+  const posOf = new Map(players.filter(p => p.sid).map(p => [p.sid, p.pos]));
+  const add = (pid, when, proj, act) => {
+    if (!(proj >= STREAK_MIN_PROJ)) return;
+    if (!games.has(pid)) games.set(pid, []);
+    games.get(pid).push({ when, proj, act });
+  };
+  if (!nba) {
+    const weeks = []; for (let w = week - 1; w >= Math.max(1, week - 6); w--) weeks.push(w);
+    await Promise.all(weeks.map(async w => {
+      const [proj, stats] = await Promise.all([cachedJSON(URLS.projNFL(season, w)), cachedJSON(URLS.statsNFL(season, w))]);
+      const act = new Map(stats.filter(r => r.stats).map(r => [r.player_id, r.stats]));
+      for (const r of proj) {
+        const pos = posOf.get(r.player_id), a = act.get(r.player_id);
+        if (!pos || !r.stats || !a || (pos !== "DST" && !(+a.gp > 0))) continue;
+        add(r.player_id, w, dkPointsNFL(r.stats, pos), dkActualNFL(a, pos));
+      }
+    }));
+  } else {
+    const first = players.map(p => etDate(p.start)).filter(Boolean).sort()[0];
+    const weeks = [week, week - 1, week - 2].filter(w => w > 0);
+    await Promise.all(weeks.map(async w => {
+      const [proj, stats] = await Promise.all([cachedJSON(URLS.projNBA(season, w)), cachedJSON(URLS.statsNBA(season, w))]);
+      const act = new Map(stats.filter(r => r.stats).map(r => [r.player_id + "|" + r.game_id, r.stats]));
+      for (const r of proj) {
+        if (!r.stats || !r.date || !(r.date < first) || !posOf.has(r.player_id)) continue;
+        const a = act.get(r.player_id + "|" + r.game_id);
+        if (!a || !(+a.min > 0 || +a.sp > 0)) continue;
+        add(r.player_id, r.date, dkPointsNBA(r.stats), dkActualNBA(a));
+      }
+    }));
+  }
+  for (const p of players) {
+    p.streak = null;
+    const g = (games.get(p.sid) || []).sort((a, b) => (a.when < b.when ? 1 : -1)).slice(0, STREAK_GAMES);
+    if (g.length < STREAK_GAMES) continue;
+    const kind = g.every(x => x.act < (1 - STREAK_MARGIN) * x.proj) ? "cold" : g.every(x => x.act > (1 + STREAK_MARGIN) * x.proj) ? "hot" : null;
+    if (kind) p.streak = { kind, games: g };
+  }
+  state.streaks = true;
+}
+function streakIcon(p) {
+  if (!p.streak) return "";
+  const cold = p.streak.kind === "cold";
+  const detail = p.streak.games.map(x => `${x.act.toFixed(1)} vs ${x.proj.toFixed(1)}`).join(", ");
+  const text = `${cold ? "Cold: missed" : "Hot: beat"} his projection by 10%+ in each of his last 3 games (scored vs projected: ${detail})`;
+  return `<span class="streak ${cold ? "cold" : "hot"}" title="${esc(text)}" role="img" aria-label="${esc(text)}">${cold ? "🧊" : "🔥"}</span>`;
+}
+const leftOutCold = p => state.noCold && p.streak?.kind === "cold" && !isLocked(p);
+async function streaksReady() { if (state.noCold && state.streakPromise) await state.streakPromise; }
 
 /* DraftKings salary CSV (contest page > Export to CSV) - used when DraftKings blocks the live request. */
 function parseCSVLine(line) {
@@ -926,7 +1013,15 @@ function lockProblems() {
   return "";
 }
 
+function renderStreakNote() {
+  if (!state.streaks) { $("streaknote").textContent = "Checking each player's last 3 games..."; return; }
+  const cold = state.players.filter(p => p.proj > 0 && p.streak?.kind === "cold"), hot = state.players.filter(p => p.proj > 0 && p.streak?.kind === "hot");
+  const out = cold.filter(leftOutCold).length;
+  $("streaknote").textContent = `${cold.length} 🧊 cold and ${hot.length} 🔥 hot on this slate (missed / beat their projection by 10%+ in each of their last 3 games).` +
+    (state.noCold ? ` ${out} cold player${out === 1 ? " is" : "s are"} left out of every lineup; locking one keeps him in.` : "");
+}
 function renderLocks() {
+  renderStreakNote();
   const locked = [...state.locks].map(([pid, kind]) => ({ p: playerById(pid), kind })).filter(x => x.p);
   const out = [...state.excl].map(playerById).filter(Boolean);
   const parts = [];
@@ -935,7 +1030,7 @@ function renderLocks() {
   $("lockcount").innerHTML = parts.length ? parts.join(", ") + "."
     : "No locked or excluded players. Use Lock or Out on the projections board to hand-pick or remove players.";
   $("clearlocks").hidden = !locked.length && !out.length;
-  $("chips").innerHTML = locked.map(({ p, kind }) => `<span class="chip">${kind === "cpt" ? "<b>CPT</b>" : `<b>${esc(p.pos)}</b>`} ${esc(p.name)}` +
+  $("chips").innerHTML = locked.map(({ p, kind }) => `<span class="chip">${kind === "cpt" ? "<b>CPT</b>" : `<b>${esc(p.pos)}</b>`} ${esc(p.name)}${streakIcon(p)}` +
     `${p.status ? `<span class="tag">${esc(p.status)}</span>` : ""}<button type="button" data-unlock="${esc(p.pid)}" aria-label="Unlock ${esc(p.name)}">Remove</button></span>`).join("") +
     out.map(p => `<span class="chip out"><b>OUT</b> ${esc(p.name)}<button type="button" data-unlock="${esc(p.pid)}" aria-label="Stop excluding ${esc(p.name)}">Remove</button></span>`).join("");
   const problem = lockProblems();
@@ -955,11 +1050,11 @@ function renderBoard() {
   $("board").innerHTML = list.map((p, i) => {
     const lk = state.locks.get(p.pid), ex = state.excl.has(p.pid);
     const pidAttr = esc(p.pid);
-    return `<tr class="${lk ? "locked" : ex ? "excluded" : ""}">
+    return `<tr class="${lk ? "locked" : ex || leftOutCold(p) ? "excluded" : ""}">
     <td class="lockcell"><button type="button" class="lockbtn" data-lock="any" data-pid="${pidAttr}" aria-pressed="${lk === "any"}">${lk === "any" ? "Locked" : "Lock"}</button>${sd
       ? `<button type="button" class="lockbtn" data-lock="cpt" data-pid="${pidAttr}" aria-pressed="${lk === "cpt"}">CPT</button>` : ""}<button type="button" class="lockbtn out" data-lock="out" data-pid="${pidAttr}" aria-pressed="${ex}" aria-label="Exclude ${esc(p.name)}">Out</button></td>
     <td class="r num muted c-rank">${i + 1}</td>
-    <td class="player">${esc(p.name)}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ""}<small>${esc(p.team)}<span class="pos-inline"> - ${esc(p.pos)}</span>${p.wx ? `<span class="wxtag">${esc(p.wx.label)}</span>` : ""}</small></td>
+    <td class="player">${esc(p.name)}${streakIcon(p)}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ""}<small>${esc(p.team)}<span class="pos-inline"> - ${esc(p.pos)}</span>${p.wx ? `<span class="wxtag">${esc(p.wx.label)}</span>` : ""}</small></td>
     <td class="c-pos"><span class="pos">${esc(p.pos)}</span></td>
     <td class="r num"><b>${p.proj.toFixed(2)}</b></td>
     <td class="r num">${fmt$(p.salary)}${sd ? `<small class="muted"> / ${fmt$(p.cptSalary)}</small>` : ""}</td>
@@ -1116,7 +1211,7 @@ function orderLineup(picks) {
 
 /* ---------- Player pools and lineup types ---------- */
 const isLocked = p => state.locks.has(p.pid);
-const isExcluded = p => state.excl.has(p.pid);
+const isExcluded = p => state.excl.has(p.pid) || leftOutCold(p);
 const available = () => state.players.filter(p => !isExcluded(p) && (isLocked(p) || (p.proj > 0 && !NEVER_USE.has(p.status))));
 const floorFor = p => {
   if (isNBA()) return +$("minnba").value || 0;
@@ -1296,6 +1391,7 @@ async function simulateSlateLineups({ fieldN = 80, candN = 250, simN = 1500, sta
 /* Tournament build: keep the candidates that most often finish in the top 1% of the simulated field
    or beat the whole field, without repeating the same core. */
 async function runTournament(count, stackRule, progress) {
+  await streaksReady();
   seedRandom(`tournament|${stackRule}`);
   const { field, cands, simN, scoreIn, own } = await simulateSlateLineups({ stackRule, progress });
   if (!cands.length) return { lineups: [], own };
@@ -1442,7 +1538,7 @@ function renderCoreBuilder(cb) {
     if (!c) return `<tr><td class="slot">${slot}</td><td colspan="3"><span class="muted">Open - pick from the suggestions below</span></td><td></td></tr>`;
     const inCore = cb.core.items.some(x => String(x.p.pid) === String(c.p.pid));
     return `<tr class="${inCore ? "anchor" : ""}"><td class="slot${slot === "CPT" ? " cpt" : ""}">${slot}</td>
-      <td class="player">${esc(c.p.name)}${c.p.status ? `<span class="tag">${esc(c.p.status)}</span>` : ""}<small>${esc(c.p.team)} ${esc(c.p.pos)}${inCore ? " - core" : ""}</small></td>
+      <td class="player">${esc(c.p.name)}${streakIcon(c.p)}${c.p.status ? `<span class="tag">${esc(c.p.status)}</span>` : ""}<small>${esc(c.p.team)} ${esc(c.p.pos)}${inCore ? " - core" : ""}</small></td>
       <td class="r num">${fmt$(salaryOf(c))}</td><td class="r num"><b>${(c.p.proj * (c.cpt ? 1.5 : 1)).toFixed(2)}</b></td>
       <td class="r">${inCore ? "" : `<button type="button" class="lockbtn" data-core-remove="${esc(c.p.pid)}">Remove</button>`}</td></tr>`;
   }).join("");
@@ -1482,6 +1578,7 @@ function renderCores(data) {
 }
 
 async function startCoreBuilder() {
+  await streaksReady();
   const btn = $("runcore"); btn.disabled = true;
   try {
     const data = await findCores(msg => { $("results").innerHTML = `<div class="empty">${esc(msg)}</div>`; });
@@ -1612,6 +1709,7 @@ function renderPlanRows() {
 function savePlanRows(rows) { store.set("plan." + state.planType, rows); }
 
 async function runPlanner() {
+  await streaksReady();
   const box = $("results"), problem = lockProblems();
   if (problem) { box.innerHTML = `<div class="empty">${esc(problem)} Remove a locked player and build again.</div>`; return; }
   const contests = planContests().map(c => ({ fee: +c.fee || 1, size: Math.max(2, Math.round(+c.size || 100)), pool: +c.pool || 0 }));
@@ -1667,6 +1765,7 @@ async function runPlanner() {
    entries across different QB stacks. So THE Milly runs the Tournament engine (250 candidates, 1,500 simulated
    slates) and keeps the best lineup for each of five different QBs. */
 async function runMilli(entries, progress, set = 1) {
+  await streaksReady();
   seedRandom(`milly|${set}`);
   const { field, cands, simN, scoreIn, own } = await simulateSlateLineups({ stackRule: "qb2bb", progress });
   if (!cands.length || field.length < 20) return { lineups: [], own };
@@ -1726,7 +1825,7 @@ function lineupHTML(lu, label, anchorPid) {
     const own = sim && state.ownEst ? ` - own ${Math.round(100 * (state.ownEst.get(p.pid) || 0))}%` : "";
     return `<tr class="${String(p.pid) === String(anchorPid) || lk ? "anchor" : ""}">
     <td class="slot${slot === "CPT" ? " cpt" : ""}">${slot}</td>
-    <td class="player">${esc(p.name)}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ""}<small>${esc(p.team)} ${p.pos !== slot ? esc(p.pos) : ""}${lk ? " - locked" : ""}${own}</small></td>
+    <td class="player">${esc(p.name)}${streakIcon(p)}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ""}<small>${esc(p.team)} ${p.pos !== slot ? esc(p.pos) : ""}${lk ? " - locked" : ""}${own}</small></td>
     <td class="muted">${esc(p.game)}</td>
     <td class="r num">${fmt$(e.salary)}</td>
     <td class="r num"><b>${e.proj.toFixed(2)}</b></td></tr>`;
@@ -1745,6 +1844,7 @@ function uploadCSV(lineups) {
 }
 
 async function runBuild(keys) {
+  await streaksReady();
   state.lastBuild = keys;
   document.querySelectorAll(".build").forEach(b => b.setAttribute("aria-pressed", keys.length === 1 && b.dataset.build === keys[0]));
   const box = $("results");
@@ -1895,6 +1995,11 @@ $("slate").addEventListener("change", async e => {
   try { await loadSlate(); showBanner(""); renderAll(); if (state.lastBuild) await runBuild(state.lastBuild); }
   catch (err) { showDKFallback(err.message); }
   finally { $("refresh").disabled = false; }
+});
+$("nocold").checked = state.noCold;
+$("nocold").addEventListener("change", e => {
+  state.noCold = e.target.checked; store.set("nocold", state.noCold); renderAll();
+  if (state.lastBuild) runBuild(state.lastBuild);
 });
 ["minqb", "minsal", "minnba", "noq"].forEach(id => $(id).addEventListener("change", () => { if (state.lastBuild) runBuild(state.lastBuild); }));
 loadAll();

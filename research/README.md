@@ -123,3 +123,7 @@ of error on the tuning weeks and +0.002 on the check weeks (zero to slightly wor
 everyone else 0.99x. Both streak groups came in a little low, so a streak is not a signal in either direction, and
 neither gap is distinguishable from zero (95% ranges -14% to +7% and -16% to +11%). Sleeper already lowers
 projections after poor games (Warren: 18.2 in week 10 to 11.7 by week 14), so the app does not add a streak adjustment.
+
+The board now shows the streaks for information only (December 23): 🧊 cold = scored under 90% of his Sleeper
+projection in each of his last 3 games played, 🔥 hot = over 110% in each (games projected under 3 points are skipped).
+Projections are not changed. A "Leave out cold players" switch removes cold players from every build unless locked.
