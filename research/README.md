@@ -92,6 +92,11 @@ repeatable). Week 14 (dseep22494, 254.48): Tournament top 5 best 158.3, differen
 best of 400 simulated field lineups 214.6. Over 13 weeks vs. the Tournament top 5: different QBs -3.9 +/- 4.4 (better
 in 2 weeks, worse in 3), different games -3.5 +/- 4.1, bigger pool -1.6 +/- 1.6; still within noise, so THE Milly is
 unchanged, but if the different-QB rule keeps trailing it should go back to the plain Tournament top 5.
+December 23 rerun, weeks 2-15 (`results_milli_spread_w15.jsonl`; weeks 2-14 identical to the run above). Week 15
+(brennan4, 219.2: Bryce Young + Tetairoa McMillan + Tommy Tremble with a Ja'Marr Chase bring-back): every version's
+best lineup scored 173.6, 45.6 short (best of 400 simulated field lineups: 207.2). Over 14 weeks vs. the Tournament top
+5: different QBs -3.6 +/- 4.1 (better 2, worse 3), different games -3.2 +/- 3.8, bigger pool -1.5 +/- 1.5. Still
+within noise; THE Milly unchanged.
 No backtest lineup reached a real winning score.
 
 ## Weather (December 6)
