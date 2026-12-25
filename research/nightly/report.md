@@ -1,6 +1,6 @@
-> **Data note (2026-12-24):** Graded NBA 12-22 and 12-23. Recorded the Christmas Day NBA slate (5 games, 47 lines). Smoke test passed with the new hot/cold streak icons and "Leave out cold players" switch (d068501): no page errors, and both sports built lineups. Lines loaded (280).
+> **Data note (2026-12-25):** Nothing was graded or recorded tonight. There were no NBA games on 12-24, and the Christmas Day slate (158679, last tip 03:30 UTC 12-26) grades on the 12-27 run. The next NBA slate and the NFL Sunday slate are more than 40 hours out, so they'll be recorded on later runs. Smoke test passed and lines loaded (289).
 
-# Nightly check - 2026-12-24 06:40 UTC
+# Nightly check - 2026-12-25 06:40 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.39, app 7.34
