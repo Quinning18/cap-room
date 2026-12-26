@@ -1,6 +1,6 @@
-> **Data note (2026-12-25):** Nothing was graded or recorded tonight. There were no NBA games on 12-24, and the Christmas Day slate (158679, last tip 03:30 UTC 12-26) grades on the 12-27 run. The next NBA slate and the NFL Sunday slate are more than 40 hours out, so they'll be recorded on later runs. Smoke test passed and lines loaded (289).
+> **Data note (2026-12-26):** Nothing was due for grading tonight. The Christmas slate (158679) had its last tip at 03:30 UTC, so it can't be graded before 08:30 and grades next run. Recorded the NBA 12-26 slate (4 games, 74 lines) and the NFL Sunday main slate for 12-27 (8 games, 174 lines; smaller than usual because of holiday-week games on other days). Smoke test passed and lines loaded (248).
 
-# Nightly check - 2026-12-25 06:40 UTC
+# Nightly check - 2026-12-26 06:40 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.39, app 7.34
