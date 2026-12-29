@@ -70,7 +70,7 @@ def propose(r):
         if len(fits) == 1 or len(exact) == 1:
             out["players"] = [p["name"] for p in (exact or fits)[0]]
         print(f"week {r['week']} ({sunday}, slate {gid}): winner {out['winner']}, {out['score']} points; {len(named)} slate players named in the recap, "
-              f"{len(fits)} legal lineup(s) match the score")
+              f"{len(exact)} legal lineup(s) match the score exactly, {len(fits)} within {M.TOLERANCE} points (our DST scoring can miss rare plays)")
     for lu in (fits[:3] if out["score"] else []):
         print("   ", ", ".join(f"{p['name']} {p['pos']} ${p['salary']} {p['act']:.2f}" for p in lu), f"= {sum(p['act'] for p in lu):.2f}")
     if not out["players"]:
