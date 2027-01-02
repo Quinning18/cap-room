@@ -1,6 +1,6 @@
-> **Data note (2027-01-01):** Graded NBA 12-30 and 12-31. The New Year's Eve tournament set reached the top 1%. Recorded the NBA 1-1 slate (5 games, 60 lines). The year rollover caused no problems: Sleeper weeks and the seasons were read correctly. Smoke test passed. Cooper Flagg is missing a projection, likely because he's day-to-day; that's within the test's limit. Lines loaded (266).
+> **Data note (2027-01-02):** Nothing was graded tonight. NBA 1-1 (159169) had its last tip at 02:30 UTC, so it can't be graded before 07:30 and grades next run. Recorded the NBA 1-2 slate (6 games, 109 lines) and the NFL Sunday main slate for 1-3 (11 games, 221 lines). Smoke test passed. Kyrie Irving is missing a projection, likely because he's inactive; that's within the test's limit. Lines loaded (330).
 
-# Nightly check - 2027-01-01 06:41 UTC
+# Nightly check - 2027-01-02 06:40 UTC
 
 ## NBA (last 30 graded slates)
 - Projection error (avg points off per player): Sleeper 7.35, app 7.28
